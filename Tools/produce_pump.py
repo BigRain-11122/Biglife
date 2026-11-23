@@ -39,6 +39,7 @@ WRITTEN_RE = re.compile(r"written=(\d+)")
 DUE_RE = re.compile(r"evolved=(\d+) of (\d+) due")
 SKIP_RE = re.compile(r"gate: skip (C-\d+)")
 SOFT_RE = re.compile(r"soft-concession")
+PREFLIGHT = os.path.join(STATE, "preflight.json")
 
 
 def run_batch_parallel(batch, conc):
@@ -211,6 +212,45 @@ def warm_probe(budget=90):
         return False
 
 
+def preflight():
+    """每天第一次开跑前跑一遍闭环自检（2026-11-23 验收闭环）。
+
+    为什么放在泵里而不是靠人记得：11-23 的 97%→11% 就是「改完只跑通一次」当
+    验证的后果——无年轮段的卡、save_cursor 并发竞态都在盘上躺了三天。
+    这里每天首次触发跑一次 Tools/selftest_pipeline.py（六故障注入 + 四回归，
+    零 GPU、约 12 秒），**只留痕不拦线**：自检红了要有人看，但不许让自检本身
+    的误报把城市停掉。结果落 state/preflight.json，日志一行可 grep。
+    """
+    day = datetime.date.today().isoformat()
+    try:
+        with open(PREFLIGHT, encoding="utf-8-sig") as f:
+            if json.load(f).get("day") == day:
+                return
+    except (OSError, ValueError):
+        pass
+    payload = {"day": day, "rc": -1, "verdict": "ERROR", "tail": ""}
+    try:
+        r = rl._run([PY, "-X", "utf8", os.path.join(HERE, "selftest_pipeline.py")],
+                    timeout=300)
+        out = (r.stdout or "") + (r.stderr or "")
+        verdict = "PASS" if r.returncode == 0 else "FAIL"
+        payload = {"day": day, "rc": r.returncode, "verdict": verdict,
+                   "tail": " ".join(out.strip().splitlines()[-2:])[:300]}
+    except Exception as exc:  # noqa: BLE001 - 自检失败绝不阻断产线
+        payload["tail"] = ("%s: %s" % (type(exc).__name__, exc))[:300]
+    try:
+        rl.log("preflight selftest_pipeline: %s rc=%s"
+               % (payload["verdict"], payload["rc"]))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        with open(PREFLIGHT, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+    except OSError:
+        pass
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=9.0, help="本轮时间预算")
@@ -242,6 +282,9 @@ def main():
         return 0
     import atexit
     atexit.register(rl.drop_lock)   # 任何退出路径都放锁
+
+    # 2026-11-23：每天首个窗口先跑一次闭环自检（不拦线，只留痕）。
+    preflight()
 
     # 2026-11-20 夜 CEO「游戏开发在并行，你们排单排队，不要互相杀进程」：
     # 让路硬门。游戏车道（团结/Unity 编辑器）在跑时，本线**不碰 GPU**：

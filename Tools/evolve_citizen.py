@@ -3712,6 +3712,26 @@ def fallback_ring(cid, text):
     return clause.rstrip("。；;，,") + tails[k]
 
 
+def _ring_block(text):
+    """**年轮** 段正文（不含 **反思** / **进化** / **溯源**）。
+
+    2026-11-23 实锚：反思行与年轮行逐字同格式（`- 日期 「…」 [锚] …`），
+    而 reflect_due 只要求 n>=3 和冷却，**不要求今天已写年轮**。于是「今天先被
+    反思、还没写年轮」的卡会被全卡正则判成「今天已写」——席位被 skip、游标被
+    自愈成 last=今天，覆盖率却少一条。判据必须只在这段里找。
+    """
+    i = text.find("**年轮**")
+    if i < 0:
+        return ""
+    rest = text[i + len("**年轮**"):]
+    end = len(rest)
+    for marker in ("**进化**", "**反思**", "**溯源**"):
+        k = rest.find(marker)
+        if 0 <= k < end:
+            end = k
+    return rest[:end]
+
+
 def add_ring(path, cid, line, anchor_note):
     with open(path, encoding="utf-8") as f:
         text = f.read()
@@ -3730,7 +3750,7 @@ def add_ring(path, cid, line, anchor_note):
         return False
     # R1772 同日幂等闸（出生地拦截）：批次被击杀后重跑不得二次落环节。
     # 同一天最多一条年轮 + 一条相遇行，超出的写入静默拒绝（调用方按已写处理）。
-    todays = re.findall(r"(?:^|\n)- %s ([^\n]*)" % re.escape(date), text)
+    todays = re.findall(r"(?:^|\n)- %s ([^\n]*)" % re.escape(date), _ring_block(text))
     is_meet = line.startswith("与 ")
     if is_meet and any("相遇：" in t for t in todays):
         return False
@@ -3795,7 +3815,7 @@ def _ringed_today(path):
             text = f.read()
     except Exception:
         return False
-    lines = re.findall(r"(?:^|\n)- %s ([^\n]*)" % re.escape(today()), text)
+    lines = re.findall(r"(?:^|\n)- %s ([^\n]*)" % re.escape(today()), _ring_block(text))
     return bool(lines) and not all("相遇：" in l for l in lines)
 
 

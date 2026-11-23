@@ -119,6 +119,28 @@ def r2_glued_title(tmp):
           "_ringed_today -> %r" % (ec._ringed_today(p),))
 
 
+def r4_reflect_not_ring(tmp):
+    """反思行与年轮行同格式：今天只写了反思的卡，不得被判成「今天已写年轮」。
+
+    reflect_due 只要求 n>=3 与冷却，不要求今天已写年轮；若判据用全卡正则，
+    这类卡会被 skip、游标被自愈成 last=今天，年轮却少一条（静默掉覆盖）。
+    """
+    p = os.path.join(tmp, "C-90003.md")
+    _write(p, (
+        "# C-90003 测试\n\n**年轮**\n- 2026-01-01 「旧的一句。」 [锚] 测试锚\n\n"
+        "**反思**\n- %s 「今天只写了反思，与年轮同格式。」 [锚] 测试锚\n\n"
+        "**进化** v1.2 · 出生 2026-09-23 · 年轮 1 圈 · 锚定律见 docs/CODEX.md §九\n" % TODAY))
+    check("R4 只有反思不算已写年轮", ec._ringed_today(p) is False,
+          "_ringed_today -> %r" % (ec._ringed_today(p),))
+    ret = ec.add_ring(p, "C-90003", "今早把晾着的布收进屋，风把竹竿吹歪了。", "测试锚")
+    check("R4 年轮仍能写入", ret is True, "add_ring() -> %r" % (ret,))
+    check("R4 写后判据翻真", ec._ringed_today(p) is True,
+          "_ringed_today -> %r" % (ec._ringed_today(p),))
+    text = open(p, encoding="utf-8").read()
+    check("R4 今日行数正确", text.count("- %s " % TODAY) == 2,
+          "今日行数=%d（1 年轮 + 1 反思）" % text.count("- %s " % TODAY))
+
+
 def r3_head_of_line(tmp):
     """队头死锁回归：已写今日年轮的卡不得再进 due 名单。"""
     reg = _mk_census(tmp)
@@ -277,7 +299,7 @@ def f6_concurrent_write(tmp):
 def main():
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
-        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line,
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring,
                    f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
                    f4_bom_policy, f5_empty_pool, f6_concurrent_write):
             sub = os.path.join(tmp, fn.__name__)
