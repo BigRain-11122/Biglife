@@ -3732,8 +3732,17 @@ def add_ring(path, cid, line, anchor_note):
             # 兜底：标题后直接没换行时，按标题切开插入；仍失败则明确返回 False。
             if entry not in text:
                 text = re.sub(r"\*\*年轮\*\*", ring + "\n" + entry + "\n", text, count=1)
-    else:
+    elif "**进化**" in text:
         text = re.sub(r"(\n\*\*进化\*\*)", "\n" + ring + "\n" + entry + r"\n\1", text, count=1)
+    else:
+        # 2026-11-23 实锚（成功率 97%→24%→18%→11% 的真因）：一批 GM 卡只有人设头
+        # （物种/职业/性格/信条/思想），既无 **年轮** 也无 **进化**。上面三条分支
+        # 全部不匹配 → 每席都以 "entry did not land" 退席，而退席不动游标，于是
+        # 它们永远停在 fresh 队头（fresh 按 id 升序），把每轮 40 席里的 36 席占死。
+        # 实测复刻一轮：40 席 → 36 席 entry-not-landed → 只写进 3 条。
+        # 正法=出生地补段：按全库规范补出 **年轮** 与 **进化** 两段，与其它卡同构。
+        text = (text.rstrip("\n") + "\n\n" + ring + "\n" + entry + "\n\n"
+                + "**进化** v1.1 · 出生 2026-09-23 · 年轮 1 圈 · 锚定律见 docs/CODEX.md §九\n")
     if entry not in text:
         # 最后一道：没写进去就报失败，绝不假成功（这是本项目第四次踩「假绿」）
         print("add_ring: entry did not land, refusing to report success", flush=True)
