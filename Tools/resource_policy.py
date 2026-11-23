@@ -22,10 +22,15 @@ HOLIDAYS = os.path.join(CO, "state", "holidays.txt")
 OVERRIDE = os.path.join(CO, "state", "full-load.flag")
 
 FULL = {"conc": 6, "rq_limit": 60, "rq_shards": 3}
-# 2026-11-23 CEO：「工作日白天可以跑轻量的，不让我卡顿无法工作就好」。
-# shared 档的重写配额直接归零——白天只留 1 段年轮（约 120-250 条/小时），
-# 剩下的卡全给他的工作与游戏开发。
-SHARED = {"conc": 1, "rq_limit": 0, "rq_shards": 0}
+# 2026-11-23 CEO 更正：「不是只跑轻量——**只要不触发 swap 硬盘狂读，内存/GPU/CPU
+# 留 10-20% 就好**」。所以真正的刹车不是时钟，是**资源保留量**：
+#   VRAM  ≤85%（BIGLIFE_VRAM_LIMIT，留 ~1.8GB）
+#   内存  可用 ≥15%            （resident_loop 的内存闸）
+#   swap  Pages Output 中位数≈0（三采样，防瞬时尖峰误杀）
+#    CPU   ≤85%（留给工作与游戏开发）
+# 时间档只决定"同时跑几段"，不再决定"跑不跑"。
+SHARED = {"conc": 2, "rq_limit": 12, "rq_shards": 1}   # 白天：2 段、慢速重写
+
 
 
 def _holidays():
