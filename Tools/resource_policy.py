@@ -22,7 +22,10 @@ HOLIDAYS = os.path.join(CO, "state", "holidays.txt")
 OVERRIDE = os.path.join(CO, "state", "full-load.flag")
 
 FULL = {"conc": 6, "rq_limit": 60, "rq_shards": 3}
-SHARED = {"conc": 1, "rq_limit": 6, "rq_shards": 1}
+# 2026-11-23 CEO：「工作日白天可以跑轻量的，不让我卡顿无法工作就好」。
+# shared 档的重写配额直接归零——白天只留 1 段年轮（约 120-250 条/小时），
+# 剩下的卡全给他的工作与游戏开发。
+SHARED = {"conc": 1, "rq_limit": 0, "rq_shards": 0}
 
 
 def _holidays():
