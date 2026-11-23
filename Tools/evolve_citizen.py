@@ -864,7 +864,25 @@ def save_cursor(c):
         json.dump(c, f, ensure_ascii=False, indent=1)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, CURSOR)
+    # 2026-11-23 实锚（selftest_pipeline F6 抓出）：Windows 上 os.replace 在
+    # **目标文件正被另一进程打开**时会抛 PermissionError（MoveFileEx 需要
+    # FILE_SHARE_DELETE）。并发 5~6 个 evolve 进程每席都写游标，命中概率不低，
+    # 一旦抛出就是「batch paused at N (unexpected PermissionError)」整批停摆。
+    # 正法=短退避重试（各进程写的是各自的完整快照，后写覆盖先写本来就正确）；
+    # 彻底失败才清掉自己的 tmp 再抛，绝不把残留 tmp 丢在盘上。
+    last_exc = None
+    for _att in range(12):
+        try:
+            os.replace(tmp, CURSOR)
+            return
+        except OSError as exc:
+            last_exc = exc
+            time.sleep(0.08 * (_att + 1))
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+    raise last_exc
 
 # v0.63 (2026-11-12 R2566): fleet bookkeeping event types never carry resident
 # life. Kept as an *exclusion* set so an unknown human type still reaches the

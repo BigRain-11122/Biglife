@@ -30,7 +30,9 @@ def _check(name, ok, detail):
 def case_a():
     orig = ec.gated_llm
 
-    def _slow(prompt, sig, max_regens=3):
+    def _slow(prompt, sig, cid=None, max_regens=3):
+        # 2026-11-23：seat_call 早已按 cid 传参，假实现必须同签名，否则测的是
+        # TypeError 而不是熔断（这条自检因此空转了一整段时间没人发现）。
         time.sleep(30)
         return "never"
 

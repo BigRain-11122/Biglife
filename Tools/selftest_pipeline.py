@@ -1,0 +1,299 @@
+﻿# -*- coding: utf-8 -*-
+"""产线闭环验收：六个故障注入用例 + 今日修复的回归用例。
+
+零 GPU / 零网络 / 全部在临时目录里跑，绝不触碰生产 state 与卡片。
+
+为什么要有这个文件（2026-11-23 判例）：
+  11-20 我把 add_ring 的「静默 return True」改成「没落地就 return False」，
+  是对的，但没同时验证「失败席位怎么让路」——42 张只有人设头的卡于是每轮
+  都以 entry-not-landed 退席、又不推进游标，永久占据 fresh 队头，把每轮
+  40 席里的 36 席占死。成功率 97%→24%→18%→11%，我却在提示词上猜了两轮。
+  纪律：改完必须跑「故意破坏」用例，全绿才上车道。
+
+跑法：python -X utf8 Tools/selftest_pipeline.py     （rc=0 = 全绿）
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import evolve_citizen as ec  # noqa: E402
+
+FAILS = []
+
+
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + ("  - " + detail if detail else ""), flush=True)
+    if not ok:
+        FAILS.append(name)
+
+
+TODAY = ec.today()
+
+STUB_CARD = """# C-90001 测试居民
+
+**物种** 碳基市民 ｜ **性别·年龄** 女 · 51 岁 ｜ **城区** GAME 城 · X026 城门区
+**职业** 测试职业
+
+**性格** 扛事 · 嘴甜 · 手痒
+
+**信条** 「测试信条。」
+
+**思想** 测试用的一句话思想。
+"""
+
+RING_CARD = """# C-90002 测试居民
+
+**物种** 碳基市民 ｜ **性别·年龄** 男 · 33 岁 ｜ **城区** GAME 城 · X026 城门区
+
+**年轮**
+- {date} 「昨天的一句话，写在这里做基数。」 [锚] 测试锚
+
+**进化** v1.1 · 出生 2026-09-23 · 年轮 1 圈 · 锚定律见 docs/CODEX.md §九
+"""
+
+
+def ring_card(date):
+    return RING_CARD.replace("{date}", date)
+
+
+def _write(p, text):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def _read_bytes(p):
+    with open(p, "rb") as f:
+        return f.read()
+
+
+def _mk_census(tmp):
+    """建一个只有 registry 的临时 census。"""
+    reg = os.path.join(tmp, "census", "registry", "GM")
+    os.makedirs(reg, exist_ok=True)
+    return reg
+
+
+# ---------------------------------------------------------------- 回归用例
+def r1_stub_card(tmp):
+    """今天修复的真因：只有人设头的卡必须能补出 **年轮** 与 **进化**。"""
+    p = os.path.join(tmp, "C-90001.md")
+    _write(p, STUB_CARD)
+    ret = ec.add_ring(p, "C-90001", "今早把手里的旧尺子归了位，风把价牌吹歪。", "测试锚")
+    text = open(p, encoding="utf-8").read()
+    check("R1 补段返回 True", ret is True, "add_ring() -> %r" % (ret,))
+    check("R1 年轮段已建", "**年轮**\n- %s " % TODAY in text,
+          "年轮段 %s" % ("存在" if "**年轮**" in text else "缺失"))
+    check("R1 进化段已建", "**进化** v1." in text and "年轮 1 圈" in text, "进化行=%s"
+          % [ln for ln in text.splitlines() if ln.startswith("**进化**")][:1])
+    before = _read_bytes(p)
+    ret2 = ec.add_ring(p, "C-90001", "今早把手里的旧尺子归了位，风把价牌吹歪。", "测试锚")
+    check("R1 同日二次被拒", ret2 is False, "second -> %r" % (ret2,))
+    check("R1 二次零写入", _read_bytes(p) == before, "字节未变")
+
+
+def r2_glued_title(tmp):
+    """**年轮**- 2026-… 粘连形态：修复工具必须断开，且修完能被同日幂等看见。"""
+    reg = _mk_census(tmp)
+    p = os.path.join(reg, "C-90002.md")
+    _write(p, ("# C-90002 测试\n\n**年轮**- %s 「粘连的一句。」 [锚] 测试锚\n\n"
+               "**进化** v1.1 · 出生 2026-09-23 · 年轮 1 圈 · 锚定律见 docs/CODEX.md §九\n"
+               % TODAY))
+    tool = os.path.join(HERE, "fix_ring_title_glue.py")
+    r = subprocess.run([sys.executable, "-X", "utf8", tool, "--dry-run"], capture_output=True,
+                       text=True, timeout=120, env=dict(os.environ, BIGLIFE_ROOT=tmp))
+    r2 = subprocess.run([sys.executable, "-X", "utf8", tool], capture_output=True,
+                        text=True, timeout=120, env=dict(os.environ, BIGLIFE_ROOT=tmp))
+    after = open(p, encoding="utf-8").read()
+    check("R2 标题已断开", "**年轮**\n- %s " % TODAY in after,
+          "dry-run rc=%d, apply rc=%d" % (r.returncode, r2.returncode))
+    check("R2 幂等闸看得见", ec._ringed_today(p) is True,
+          "_ringed_today -> %r" % (ec._ringed_today(p),))
+
+
+def r3_head_of_line(tmp):
+    """队头死锁回归：已写今日年轮的卡不得再进 due 名单。"""
+    reg = _mk_census(tmp)
+    _write(os.path.join(reg, "C-91001.md"), ring_card(TODAY))      # 今日已写
+    _write(os.path.join(reg, "C-91002.md"),
+           ring_card("2026-01-01"))                                # 今日未写
+    cursor = {
+        "C-91001": {"v": 1, "last": "2026-01-01", "next": TODAY, "n": 1},
+        "C-91002": {"v": 1, "last": "2026-01-01", "next": TODAY, "n": 1},
+    }
+    _saved = (ec.CENSUS, ec.CO, ec.CURSOR, ec.STATE_DIR, ec.find_card)
+    try:
+        ec.CENSUS = os.path.join(tmp, "census")
+        ec.CO = tmp
+        ec.CURSOR = os.path.join(tmp, "cursor.json")
+        ec.STATE_DIR = tmp
+        due = ec.due_citizens(cursor, 5)
+    finally:
+        ec.CENSUS, ec.CO, ec.CURSOR, ec.STATE_DIR, ec.find_card = _saved
+    check("R3 已写今日环的不进 due", "C-91001" not in due, "due=%s" % due)
+    check("R3 未写的仍在 due", "C-91002" in due, "due=%s" % due)
+    healed = cursor.get("C-91001", {})
+    check("R3 游标自愈到明天", str(healed.get("next") or "") > TODAY,
+          "next=%s" % healed.get("next"))
+
+
+# ---------------------------------------------------------------- 故障注入
+def f1_corrupt_cursor(tmp):
+    """坏游标：两份 JSON 粘连必须自愈，且不得把异常抛给产线。"""
+    cur = os.path.join(tmp, "cursor.json")
+    _write(cur, '{"C-1": {"v": 1, "last": "2026-01-01", "next": "2026-01-02", "n": 1}}'
+                '{"C-2": {"v": 1, "last": "2026-01-01", "next": "2026-01-02", "n": 1}}')
+    saved = (ec.CURSOR, ec.STATE_DIR)
+    try:
+        ec.CURSOR = cur
+        ec.STATE_DIR = tmp
+        data = ec.load_cursor()
+    finally:
+        ec.CURSOR, ec.STATE_DIR = saved
+    check("F1 自愈出第一份", isinstance(data, dict) and "C-1" in data,
+          "keys=%s" % (list(data)[:3],))
+    ok = True
+    try:
+        json.loads(open(cur, encoding="utf-8").read())
+    except ValueError:
+        ok = False
+    check("F1 文件已修好", ok, "重写成合法 JSON")
+    check("F1 留损坏件", any(n.startswith("cursor.json.corrupt-") for n in os.listdir(tmp)),
+          "%d 个文件" % len(os.listdir(tmp)))
+
+
+def f2_stale_lock(tmp):
+    """僵尸锁：持有者已死 + 锁龄超阈值 → 立即接管；活锁 → 让路。"""
+    lp = os.path.join(tmp, "evolve.lock")
+    _write(lp, "999999 2026-01-01T00:00:00\n")
+    old = time.time() - 3600
+    os.utime(lp, (old, old))
+    check("F2 死锁判陈旧", ec._lock_is_stale(lp, 600) is True, "_lock_is_stale")
+    got = ec.acquire_batch_lock(lp)
+    check("F2 直接接管", os.path.exists(got), "acquired %s" % got)
+    ec.release_batch_lock(got)
+    check("F2 释放后无残留", not os.path.exists(lp), "lock removed")
+    _write(lp, "999999 2026-01-01T00:00:00\n")
+    fresh = time.time()
+    os.utime(lp, (fresh, fresh))
+    check("F2 新锁判活", ec._lock_is_stale(lp, 600) is False, "age<阈值 -> 不可抢")
+    busy = False
+    try:
+        ec.acquire_batch_lock(lp)
+    except ec.BatchLockBusy:
+        busy = True
+    check("F2 活锁让路", busy, "BatchLockBusy")
+    ec.release_batch_lock(lp)
+
+
+def f3_llm_down(tmp):
+    """断 ollama：探测必须快速返回 False，不能挂死产线。"""
+    t0 = time.time()
+    ok = ec._openai_seat_ok("http://127.0.0.1:59999/v1")
+    el = time.time() - t0
+    check("F3 探测返 False", ok is False, "-> %r" % (ok,))
+    check("F3 探测不挂死", el < 10, "%.1fs" % el)
+
+
+def f4_bom_policy(tmp):
+    """BOM 策略：带 UTF-8 BOM 的 batch-policy.json 必须读得出来（否则 CEO 定的批被吞）。"""
+    d = os.path.join(tmp, "poldir")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "batch-policy.json"), "w", encoding="utf-8-sig") as f:
+        json.dump({"batch": 20}, f)
+    saved = ec.HERE
+    try:
+        ec.HERE = d
+        val = ec.load_batch_policy()
+    finally:
+        ec.HERE = saved
+    check("F4 BOM 可读", val == 20, "batch-policy -> %r" % (val,))
+
+
+def f5_empty_pool(tmp):
+    """空池：全员冷却未到 → due 为空且不报错（泵应转下一个内容面）。"""
+    reg = _mk_census(tmp)
+    _write(os.path.join(reg, "C-92001.md"), ring_card("2026-01-01"))
+    cursor = {"C-92001": {"v": 1, "last": TODAY, "next": "2099-01-01", "n": 3}}
+    saved = (ec.CENSUS, ec.CO, ec.CURSOR, ec.STATE_DIR, ec.find_card)
+    try:
+        ec.CENSUS = os.path.join(tmp, "census")
+        ec.CO = tmp
+        ec.CURSOR = os.path.join(tmp, "cursor.json")
+        ec.STATE_DIR = tmp
+        due = ec.due_citizens(cursor, 5)
+    finally:
+        ec.CENSUS, ec.CO, ec.CURSOR, ec.STATE_DIR, ec.find_card = saved
+    check("F5 空池返回空", due == [], "due=%r" % (due,))
+
+
+def f6_concurrent_write(tmp):
+    """并发双写：4 个进程同写游标，文件必须仍是合法 JSON 且无残留 tmp。"""
+    cur = os.path.join(tmp, "cursor.json")
+    child = os.path.join(tmp, "child.py")
+    _write(child, (
+        "import os, sys, json\n"
+        "sys.path.insert(0, %r)\n"
+        "import evolve_citizen as ec\n"
+        "ec.CURSOR = os.environ['T_CUR']\n"
+        "ec.STATE_DIR = os.path.dirname(ec.CURSOR)\n"
+        "ec.save_cursor({os.environ['T_KEY']: {'v': 1, 'last': '2026-01-01',"
+        " 'next': '2026-01-02', 'n': 1}})\n" % HERE))
+    env = dict(os.environ, T_CUR=cur, PYTHONIOENCODING="utf-8")
+    procs = [subprocess.Popen([sys.executable, "-X", "utf8", child],
+                              env=dict(env, T_KEY="C-%d" % i),
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                              text=True) for i in range(4)]
+    errs = []
+    for p in procs:
+        try:
+            _, err = p.communicate(timeout=120)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            _, err = p.communicate()
+        errs.append((err or "").strip()[-200:])
+    rcs = [p.returncode for p in procs]
+    check("F6 子进程全成功", all(rc == 0 for rc in rcs),
+          "rcs=%s errs=%s" % (rcs, [e for e in errs if e]))
+    ok, detail = True, ""
+    try:
+        data = json.loads(open(cur, encoding="utf-8").read())
+        detail = "keys=%s" % list(data)
+    except ValueError as exc:
+        ok, detail = False, "Extra data: %s" % exc
+    check("F6 文件仍合法", ok, detail)
+    leftovers = [n for n in os.listdir(tmp) if n.endswith(".tmp")]
+    check("F6 无残留 tmp", not leftovers, "leftovers=%s" % leftovers)
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
+    try:
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line,
+                   f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
+                   f4_bom_policy, f5_empty_pool, f6_concurrent_write):
+            sub = os.path.join(tmp, fn.__name__)
+            os.makedirs(sub, exist_ok=True)
+            try:
+                fn(sub)
+            except Exception as exc:  # noqa: BLE001 - 用例崩了要记成失败，不能吞
+                check(fn.__name__ + " 未抛异常", False, "%s: %s" % (type(exc).__name__, exc))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print("")
+    print("verdict: %s (%d fail)" % ("PASS" if not FAILS else "FAIL", len(FAILS)))
+    if FAILS:
+        print("failed: " + ", ".join(FAILS))
+    return 0 if not FAILS else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

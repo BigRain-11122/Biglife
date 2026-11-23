@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-CO = r"C:\Users\sjs20\Desktop\FluxGroup\life\BigLife"
+CO = os.environ.get("BIGLIFE_ROOT") or r"C:\Users\sjs20\Desktop\FluxGroup\life\BigLife"
 BACKUP = os.path.join(CO, "state", "ring-title-glue-backup.json")
 OLD = "**年轮**- "
 NEW = "**年轮**\n- "
