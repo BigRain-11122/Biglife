@@ -161,6 +161,31 @@ def r5_glued_layout(tmp):
           "_ringed_today -> %r" % (ec._ringed_today(p),))
 
 
+def r6_metric_negative_control(tmp):
+    """活人感检测面：**能误报的闸等于废闸**。
+
+    2026-11-24 校准：年轮整体被 「」 包着，非贪婪正则会截断「整篇是一句对白」的卡；
+    摩擦词表原来只有 11 个词，实测漏检一半。这里用两条已知答案的卡钉死检测口径：
+      A 有摩擦 + 有对白 + 有物件；B 平顺、无对白、无物件。
+    """
+    import alive_score as asc
+
+    reg = _mk_census(tmp)
+    _write(os.path.join(reg, "C-91003.md"),
+           "# C-91003 测试\n\n**关系** C-90001 老周\n\n**年轮**\n"
+           "- %s 「老周把秤往桌上一撂：「这单又卡住了，没法子。」」 [锚] 测试锚\n" % TODAY)
+    _write(os.path.join(reg, "C-91004.md"),
+           "# C-91004 测试\n\n**年轮**\n"
+           "- %s 「日头正好，摊子支起来，生意顺当，早早收了。」 [锚] 测试锚\n" % TODAY)
+    st = asc.score(TODAY, reg=os.path.join(tmp, "census", "registry"))
+    check("R6 样本数", st["n"] == 2, "n=%d" % st["n"])
+    check("R6 摩擦正控", st["fric"] == 50.0, "fric=%.1f%%（A 命中、B 不命中）" % st["fric"])
+    check("R6 对话正控", st["dlg"] == 50.0, "dlg=%.1f%%（内嵌「」被正确抓取）" % st["dlg"])
+    check("R6 物件正控", st["thing"] == 50.0, "thing=%.1f%%" % st["thing"])
+    check("R6 平顺卡不误判", st["fric"] == 50.0 and st["dlg"] == 50.0,
+          "B 卡零命中（负控通过）")
+
+
 def r3_head_of_line(tmp):
     """队头死锁回归：已写今日年轮的卡不得再进 due 名单。"""
     reg = _mk_census(tmp)
@@ -319,7 +344,7 @@ def f6_concurrent_write(tmp):
 def main():
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
-        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout,
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control,
                    f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
                    f4_bom_policy, f5_empty_pool, f6_concurrent_write):
             sub = os.path.join(tmp, fn.__name__)

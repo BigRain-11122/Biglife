@@ -7,6 +7,15 @@
 
 五项与目标（阈值来自 2026-11-20 全量基线 10057 条）：
   熟人提及 ≥50% ｜ 摩擦（没办成/卡住）≥65% ｜ 真对话 ≥20% ｜ 具体物件 ≥85% ｜ 平均长度 40-90
+
+2026-11-24 修检测面（判例：**指标漏检比产物差更危险**）：
+  ① 年轮整体被 「」 包着，原正则 `「(.+?)」` 非贪婪，遇到「整篇就是一句对白」
+     的卡会在自己的收尾引号处截断 → 对话检测必然漏。改为贪婪到 `」 [锚]`。
+  ② 摩擦词表原来只有 11 个词，而语料实际用的是「卡壳/没扛稳/没跑通/搁浅/散架/
+     推不动/没法收场」这类说法。抽 30 条人眼判「有摩擦」≈73%，旧表只召回 33%
+     （同一样本）——所以 45.7% 是**漏检**出来的假低分，不是产物差。
+     扩为四族（阻碍/失败/损耗/拖未了），全部多字短语，避免"不断""折扣"这类误中。
+  ③ 负控（R6 用例）：一条平顺的年轮必须不被计入任何一项——闸能误报，就等于废闸。
 """
 from __future__ import annotations
 
@@ -21,21 +30,35 @@ CO = os.path.dirname(HERE)
 REG = os.path.join(CO, "census", "registry")
 OUT_MD = os.path.join(CO, "state", "ALIVE.md")
 
-RING_T = r"^- %s 「(.+?)」"
+RING_T = r"^- %s \u300c(.*)\u300d \[\u951a\]"
 REL = re.compile(r"\*\*关系\*\*\s*(.+?)(?:\n|$)")
 NAME = re.compile(r"C-\d{5}\s+([^\s；。（），、]+)")
-FRICTION = ("没办成", "没成", "卡住", "卡在", "差", "黄了", "白跑", "撂", "拖", "还没", "不肯")
-DIALOG = re.compile(r"「[^」]{2,}」|“[^”]{2,}”")
+FRICTION = (
+    # 阻碍：东西不听话、推不动、使不上劲
+    "卡住", "卡在", "卡进", "卡壳", "卡了", "推不动", "使不上", "不顶用", "不好使",
+    "咬死", "堵在", "堵着", "塞不进", "扯得", "扯紧", "扯乱", "扯得更紧", "撞得",
+    # 失败：没办成、白费
+    "没办成", "没成", "没跑通", "没扛稳", "没敢", "不敢", "没法", "没辙", "没工夫",
+    "来不及", "赶不上", "顾不上", "白跑", "白等", "白忙", "白搭", "空等", "落空",
+    "泡汤", "没着落", "没影", "黄了", "算砸", "差了一文", "差文",
+    # 损耗：东西坏了、乱了、歪了
+    "撂", "拖", "搁置", "搁浅", "搁着", "散架", "散落", "乱套", "乱晃", "乱飞",
+    "乱跳", "歪了", "修歪", "掰直",
+    # 拖未了
+    "还没", "不肯", "少了一把", "还欠",
+)
+DIALOG = re.compile("\u300c[^\u300d]{2,}\u300d|\u201c[^\u201d]{2,}\u201d")
 THING = re.compile(r"(刀|壶|秤|绳|钉|布|纸|盒|锅|碗|鞋|伞|窗|门|锁|线|笔|筐|算盘|架子|抽屉)")
 TARGET = {"rel": 50.0, "fric": 65.0, "dlg": 20.0, "thing": 85.0}
 
 
-def score(day=None):
+def score(day=None, reg=None):
     day = day or datetime.date.today().isoformat()
+    reg = reg or REG
     ring = re.compile(RING_T % day, re.M)
     n = h_rel = h_fric = h_dlg = h_thing = 0
     lens = []
-    for root, _, fs in os.walk(REG):
+    for root, _, fs in os.walk(reg):
         for f in fs:
             if not (f.startswith("C-") and f.endswith(".md")):
                 continue
@@ -59,7 +82,10 @@ def score(day=None):
                 h_dlg += 1
             if THING.search(s):
                 h_thing += 1
-    pct = lambda x: round(100.0 * x / max(1, n), 1)  # noqa: E731
+
+    def pct(x):
+        return round(100.0 * x / max(1, n), 1)
+
     out = {"day": day, "n": n, "rel": pct(h_rel), "fric": pct(h_fric),
            "dlg": pct(h_dlg), "thing": pct(h_thing),
            "len_avg": round(sum(lens) / max(1, len(lens)), 1) if lens else 0}
