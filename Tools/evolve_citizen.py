@@ -4139,6 +4139,19 @@ def due_citizens(cursor, batch, force=None):
                 pass
             try:
                 if datetime.date.fromisoformat(c["next"]) <= t:
+                    # 2026-11-25 供需平滑（实锚：10114 人全部 next=当日+1，
+                    # 白天 86 批 wrote=0 空转、午夜又一次全城到期）。
+                    # 正法=读取端按 id 分 24 个时段，小时到了才放行；
+                    # 不是改数据（next 会被上面的自愈夹回 last+COOLDOWN_DAYS）。
+                    # 回退：设环境变量 BIGLIFE_SPREAD_HOURS=1 → 桶恒为 0，行为同旧版。
+                    _spread = int(os.environ.get("BIGLIFE_SPREAD_HOURS", "24") or "24")
+                    if _spread > 1:
+                        try:
+                            _bucket = int(cid.rsplit("-", 1)[-1]) % _spread
+                        except ValueError:
+                            _bucket = 0
+                        if _bucket > datetime.datetime.now().hour:
+                            continue
                     again.append(cid)
                 else:
                     # 2026-11-18 自愈：next 被打到未来、而 last 已停更一周以上
