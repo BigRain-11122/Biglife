@@ -41,6 +41,59 @@ SKIP_RE = re.compile(r"gate: skip (C-\d+)")
 SOFT_RE = re.compile(r"soft-concession")
 PREFLIGHT = os.path.join(STATE, "preflight.json")
 
+# 2026-11-23 复盘（观测盲区）：泵原来只把子进程 tail 的末两行写进回执，席位级
+# 退出原因（entry 没落地 / 已写过 / 闸退稿 / 熔断）全部丢失。于是 11-23 我据
+# 「日志里没有拒稿记录」断定「根本没生成」，猜错两轮、把 11% 弄成 5%。
+# 子进程 stdout 本来就在手上（outs），只是被丢掉——这里解析成原因分布，
+# 每轮落一行 state/seat-exit.jsonl，回执里也带一份，**下次不用再复刻一轮**。
+SEAT_LEDGER = os.path.join(STATE, "seat-exit.jsonl")
+SEAT_REASONS = (
+    ("skip: ring already today", "already_ring_today"),
+    ("skip already-served", "already_served"),
+    ("skip refused-line", "refused_line"),
+    ("skip unchanged", "unchanged"),
+    ("gate: fallback-ring", "fallback_ring"),
+    ("gate: dup-history skip", "dup_history"),
+    ("gate: soft-concession", "soft_concession"),
+    ("gate: persistent violations", "gate_persistent"),
+    ("gate: skip", "gate_skip"),
+    ("seat-fuse skip", "seat_fuse"),
+    ("llm timeout skip", "llm_timeout"),
+    ("batch paused at", "batch_paused"),
+    ("evolving ", "seat_start"),
+)
+
+
+def seat_reasons(text):
+    """把一支子进程的 stdout 折成「退出原因 -> 次数」。"""
+    c = {}
+    for line in (text or "").splitlines():
+        for pat, name in SEAT_REASONS:
+            if pat in line:
+                c[name] = c.get(name, 0) + 1
+                break
+    return c
+
+
+def merge_reasons(dst, src):
+    for k, v in (src or {}).items():
+        dst[k] = dst.get(k, 0) + v
+    return dst
+
+
+def record_seat_reasons(reasons, written, due):
+    """每轮一行落盘：事故复盘时按天聚合，一眼看出「今天为什么没写」。"""
+    if not reasons:
+        return
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        with open(SEAT_LEDGER, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": datetime.datetime.now().isoformat(timespec="seconds"),
+                                "written": written, "due": due, "reasons": reasons},
+                               ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
 
 def run_batch_parallel(batch, conc):
     """并发跑：取 due -> 切 conc 段 -> 各进程 --force --no-commit --lock-name。"""
@@ -85,6 +138,7 @@ def run_batch_parallel(batch, conc):
             outs.append("")
     el = time.time() - t0
     written = 0; due_total = None; skipped = 0; soft = 0
+    reasons = {}
     for o in outs:
         m = WRITTEN_RE.search(o)
         if m: written += int(m.group(1))
@@ -92,9 +146,11 @@ def run_batch_parallel(batch, conc):
         if m: due_total = (due_total or 0) + int(m.group(2))
         skipped += len(SKIP_RE.findall(o))
         soft += len(SOFT_RE.findall(o))
+        merge_reasons(reasons, seat_reasons(o))
+    record_seat_reasons(reasons, written, due_total)
     return {"rc": 0, "written": written, "due": due_total, "skipped": skipped,
             "soft": soft, "pass_rate": round(written / due_total, 3) if due_total else None,
-            "seconds": round(el, 1), "conc": conc,
+            "seconds": round(el, 1), "conc": conc, "reasons": reasons,
             "tail": "\n".join("\n".join(o.strip().splitlines()[-2:]) for o in outs)[:400]}
 
 
@@ -131,9 +187,11 @@ def run_batch(batch):
     skipped = len(SKIP_RE.findall(out))
     soft = len(SOFT_RE.findall(out))
     pass_rate = round(written / due, 3) if due else None
+    reasons = seat_reasons(out)
+    record_seat_reasons(reasons, written, due)
     tail = "\n".join(out.strip().splitlines()[-6:])
     return {"rc": rc, "written": written, "due": due, "skipped": skipped,
-            "soft": soft, "pass_rate": pass_rate,
+            "soft": soft, "pass_rate": pass_rate, "reasons": reasons,
             "seconds": round(el, 1), "tail": tail}
 
 
@@ -333,8 +391,9 @@ def main():
         res = run_batch_parallel(args.batch, conc) if conc > 1 else run_batch(args.batch)
         rounds.append(res)
         total_written += res["written"]
-        rl.log("pump batch %d: wrote=%d due=%s rc=%d %.0fs" % (
-            len(rounds), res["written"], res["due"], res["rc"], res["seconds"]))
+        rl.log("pump batch %d: wrote=%d due=%s rc=%d %.0fs | %s" % (
+            len(rounds), res["written"], res["due"], res["rc"], res["seconds"],
+            " ".join("%s=%d" % kv for kv in sorted((res.get("reasons") or {}).items()))))
         # 收手判据（2026-11-17 审查加固）：
         #   rc!=0 且 written=0  = 整批失败（模型超时/异常），不是"due 用尽"，
         #   必须如实记成 batch-failed，否则运维看回执会以为今天已经写完。

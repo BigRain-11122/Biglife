@@ -141,6 +141,26 @@ def r4_reflect_not_ring(tmp):
           "今日行数=%d（1 年轮 + 1 反思）" % text.count("- %s " % TODAY))
 
 
+def r5_glued_layout(tmp):
+    """换行被吃的卡（**思想** …。- 2026-11-22 …**进化** v1.4）必须能自愈写入。
+
+    2026-11-24 实锚：8 张卡既无 **年轮** 标题、`**进化**` 也不在行首，
+    add_ring 四条分支全落空 → 永久退席 → 队头死锁。
+    """
+    p = os.path.join(tmp, "C-90004.md")
+    _write(p, "# C-90004 测试\n\n**思想** 测试用的一句话。- 2026-11-20 「旧的一条年轮。」 "
+               "[锚] 城市实况 2026-11-20**进化** v1.4 · 出生 2026-09-23 · 年轮 1 圈 · "
+               "锚定律见 docs/CODEX.md §九\n")
+    ret = ec.add_ring(p, "C-90004", "今早把晾着的被面又抻了一遍，风从巷口直灌。", "测试锚")
+    text = open(p, encoding="utf-8").read()
+    check("R5 粘连卡能写入", ret is True, "add_ring() -> %r" % (ret,))
+    check("R5 年轮标题立在行首", "\n**年轮**\n" in text, "标题%s" % ("已断开" if "\n**年轮**\n" in text else "仍粘连"))
+    check("R5 进化标题回到行首", "\n**进化**" in text, "进化%s" % ("已断开" if "\n**进化**" in text else "仍粘连"))
+    check("R5 旧年轮未被改写", "2026-11-20 「旧的一条年轮。」" in text, "原文保留")
+    check("R5 幂等闸看得见", ec._ringed_today(p) is True,
+          "_ringed_today -> %r" % (ec._ringed_today(p),))
+
+
 def r3_head_of_line(tmp):
     """队头死锁回归：已写今日年轮的卡不得再进 due 名单。"""
     reg = _mk_census(tmp)
@@ -299,7 +319,7 @@ def f6_concurrent_write(tmp):
 def main():
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
-        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring,
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout,
                    f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
                    f4_bom_policy, f5_empty_pool, f6_concurrent_write):
             sub = os.path.join(tmp, fn.__name__)

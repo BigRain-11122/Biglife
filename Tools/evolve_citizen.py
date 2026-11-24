@@ -3732,6 +3732,24 @@ def _ring_block(text):
     return rest[:end]
 
 
+GLUE_DATE = re.compile(r"(?<![\n])- (20\d{2}-\d{2}-\d{2}) ")
+GLUE_HEADS = ("**年轮**", "**进化**", "**反思**", "**溯源**", "**关系**", "**钩子**")
+
+
+def _unstick(text):
+    """把被吃掉的换行补回来（只补结构位置，一个字的正文都不改）。
+
+    2026-11-24 实锚：8 张卡把「**思想** …。- 2026-11-22 「…」」和
+    「… [锚] 城市实况…**进化** v1.4」全挤在一行，既找不到 **年轮** 标题，
+    也匹配不到 `\\n**进化**`，add_ring 四条分支全落空 → 永久退席 → 队头死锁。
+    只在这种「缺标题」形态下调用，正常卡零改动。
+    """
+    text = GLUE_DATE.sub(r"\n- \1 ", text)
+    for h in GLUE_HEADS:
+        text = re.sub(r"(?<![\n])" + re.escape(h), "\n" + h, text)
+    return text
+
+
 def add_ring(path, cid, line, anchor_note):
     with open(path, encoding="utf-8") as f:
         text = f.read()
@@ -3758,6 +3776,14 @@ def add_ring(path, cid, line, anchor_note):
         return False
     ring = f"**年轮**"
     entry = f"- {date} 「{line}」 [锚] {anchor_note}"
+    if ring not in text:
+        # 2026-11-24 实锚：缺标题的卡有两种——①纯人设头 ②换行被吃、年轮条目
+        # 直接粘在 **思想** 后面。先按结构把换行补回来，再在首条年轮前立标题，
+        # 这样后面四条分支才都能匹配上（否则每席 entry-not-landed，永久占队头）。
+        text = _unstick(text)
+        m0 = re.search(r"\n- 20\d{2}-\d{2}-\d{2} ", text)
+        if m0:
+            text = text[:m0.start() + 1] + ring + "\n" + text[m0.start() + 1:]
     if ring in text:
         m = re.search(r"(\*\*年轮\*\*\n(?:- .*\n)+)", text)
         if m:
