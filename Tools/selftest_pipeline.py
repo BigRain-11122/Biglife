@@ -141,6 +141,42 @@ def r4_reflect_not_ring(tmp):
           "今日行数=%d（1 年轮 + 1 反思）" % text.count("- %s " % TODAY))
 
 
+def r8_goal_progress(tmp):
+    """目标系统：**进度必须来自年轮证据，不能来自日历**。
+
+    2026-11-25 实测：计划态（纯日历）100% 的人「走完了 5 步」，真实参与只有 5.5%、
+    真实达成 0 人——落差 100pp。这不是目标系统，是日历打印器。
+    """
+    import goals as gl
+
+    cid = None
+    for i in range(200):
+        c = "C-%05d" % (i + 100)
+        if gl.is_pilot(c):
+            cid = c
+            break
+    if not cid:
+        check("R8 找到试点居民", False, "200 个 cid 里没有试点")
+        return
+    month = ec.today()[:7]
+    g = gl.goal_of(cid, month, 10)
+    token = g["goal_token"]
+    # 造一条「真写到目标」的年轮（带 token 的前 8 个字）与一条无关年轮
+    hit = token[:8]
+    text = ("**年轮**\n- %s-05 「%s，手上的活计往前挪了一步。」 [锚] 测试\n"
+            "- %s-06 「门口的风把纸片吹得满地跑。」 [锚] 测试\n" % (month, hit, month))
+    k, total = gl.progress_of(cid, month, text, g["steps_total"])
+    check("R8 证据到位才算一步", k == 1, "命中 1 天 -> k=%d / total=%d" % (k, total))
+    k2, _ = gl.progress_of(cid, month, "**年轮**\n- %s-07 「与目标无关的一句。」 [锚] x\n" % month,
+                           g["steps_total"])
+    check("R8 无证据为 0", k2 == 0, "无关文本 -> k=%d" % k2)
+    k3, _ = gl.progress_of(cid, "1999-01", text, g["steps_total"])
+    check("R8 跨月不串", k3 == 0, "别的月份 -> k=%d" % k3)
+    # 负控：导出面（计划态）保持纯日历，不许被我偷偷改成真实进度
+    check("R8 计划面未被改动", gl.goal_of(cid, month, 10)["steps_done"] == min(9, g["steps_total"]),
+          "goal_of.steps_done=%d（日历派生）" % gl.goal_of(cid, month, 10)["steps_done"])
+
+
 def r5_glued_layout(tmp):
     """换行被吃的卡（**思想** …。- 2026-11-22 …**进化** v1.4）必须能自愈写入。
 
@@ -376,7 +412,7 @@ def main():
     os.environ["BIGLIFE_SPREAD_HOURS"] = "1"
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
-        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control, r7_observation_bus,
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control, r7_observation_bus, r8_goal_progress,
                    f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
                    f4_bom_policy, f5_empty_pool, f6_concurrent_write):
             sub = os.path.join(tmp, fn.__name__)
