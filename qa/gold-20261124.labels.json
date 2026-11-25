@@ -1,0 +1,226 @@
+[
+ {
+  "cid": "C-05189",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-04354",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-02612",
+  "det": {
+   "fric": true,
+   "dlg": true,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": true,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-02935",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-09470",
+  "det": {
+   "fric": true,
+   "dlg": true,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": true,
+   "dlg": true,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-09371",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00032",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00570",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00282",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-01624",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00174",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-03561",
+  "det": {
+   "fric": true,
+   "dlg": true,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": true,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-01043",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-04879",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-04143",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-10006",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true,
+   "rel": false
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ }
+]

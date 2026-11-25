@@ -1,0 +1,314 @@
+[
+ {
+  "cid": "C-02408",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-06152",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-06917",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-10067",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-04356",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-08617",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-07200",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-05022",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00892",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00824",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-07622",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-06888",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-02330",
+  "det": {
+   "fric": false,
+   "dlg": true,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": true,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-05098",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-09204",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-07787",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-00218",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-04257",
+  "det": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": false,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-07494",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-08866",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-08186",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-06579",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-02628",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ },
+ {
+  "cid": "C-06462",
+  "det": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  },
+  "human": {
+   "fric": true,
+   "dlg": false,
+   "thing": true
+  }
+ }
+]

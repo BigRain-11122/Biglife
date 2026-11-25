@@ -173,14 +173,16 @@ def r6_metric_negative_control(tmp):
     reg = _mk_census(tmp)
     _write(os.path.join(reg, "C-91003.md"),
            "# C-91003 测试\n\n**关系** C-90001 老周\n\n**年轮**\n"
-           "- %s 「老周把秤往桌上一撂：「这单又卡住了，没法子。」」 [锚] 测试锚\n" % TODAY)
+           "- %s 「「这单又卡住了。」老周把秤往桌上一撂。「没法子，等明儿再称吧。」」 [锚] 测试锚\n"
+           % TODAY)
     _write(os.path.join(reg, "C-91004.md"),
            "# C-91004 测试\n\n**年轮**\n"
            "- %s 「日头正好，摊子支起来，生意顺当，早早收了。」 [锚] 测试锚\n" % TODAY)
     st = asc.score(TODAY, reg=os.path.join(tmp, "census", "registry"))
     check("R6 样本数", st["n"] == 2, "n=%d" % st["n"])
     check("R6 摩擦正控", st["fric"] == 50.0, "fric=%.1f%%（A 命中、B 不命中）" % st["fric"])
-    check("R6 对话正控", st["dlg"] == 50.0, "dlg=%.1f%%（内嵌「」被正确抓取）" % st["dlg"])
+    check("R6 对话正控", st["dlg"] == 50.0,
+          "dlg=%.1f%%（两段引号来回才算对话，单方一句不算）" % st["dlg"])
     check("R6 物件正控", st["thing"] == 50.0, "thing=%.1f%%" % st["thing"])
     check("R6 平顺卡不误判", st["fric"] == 50.0 and st["dlg"] == 50.0,
           "B 卡零命中（负控通过）")
@@ -342,6 +344,9 @@ def f6_concurrent_write(tmp):
 
 
 def main():
+    # 2026-11-25：due_citizens 新增「按 id 分 24 个小时桶」的供需平滑（小时到了才放行）。
+    # 这让用例随"跑测试的钟点"变红变绿 —— 测试必须钉住环境变量，否则就是假红/假绿。
+    os.environ["BIGLIFE_SPREAD_HOURS"] = "1"
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
         for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control,
