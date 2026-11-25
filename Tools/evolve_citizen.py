@@ -3641,6 +3641,9 @@ def build_prompt(cid, text, sig):
     # 2026-11-19：内在状态块（本周压在心头的那件事 + 身边熟人）。放在人设之后、
     # 禁令之前——它是「写什么」的正向输入，不是又一条禁令。
     _state_blk = sig.get("state") or ""
+    # 2026-11-25：街上观察块放在状态块之后、文笔档位之前——它和状态块同属
+    # 「写什么」的正向输入，不是禁令。
+    _observe_blk = sig.get("observe") or ""
     # 文笔档位（年龄决定呼吸、职业决定用词）：直接接在语言风格后面，
     # 因为它是「怎么说」而不是「说什么」，与 _voice_blk 同一族但更硬（带长度区间）。
     _reg_blk = sig.get("voice_reg") or ""
@@ -3663,7 +3666,7 @@ def build_prompt(cid, text, sig):
                    if _state_blk else "")
     return (f"你是超体宇宙城（一座赛博像素数字城市）的叙事市民「{cid}」。"
             f"你的人设：{p['species']}；职业：{p['prof']}；性格：{p['traits']}；信条：「{p['creed']}」；"
-            f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_region_blk}{_voice_blk}{_tic_blk}"
+            f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_observe_blk}{_region_blk}{_voice_blk}{_tic_blk}"
             f"你只能谈论以下真实发生的事（城市实况），禁止编造未列出的集团大事，禁止声称自己执行了集团任务：\n{ev}\n{life_blk}{rumor_blk}{city_blk}{goal_blk}{batch_blk}{bad_blk}{recent_blk}{today_blk}{opening_blk}"
             f"现在真实北京时间 {sig['now']}，今天{sig.get('weekday','')}（{'周末' if sig.get('weekend') else '工作日'}），上海实况天气：{wx}。\n"
             f"今天属于上面标明的工作日/周末：你人设里凡以「周末」或「工作日」为前置条件的习惯，只许写与今天同侧的进行态或完成态，另一侧只许作为未来打算句提及，写错侧视为编造。\n"
@@ -4834,6 +4837,18 @@ def main():
                 sig["state"] = _rs.block_for(cid, text)
             except Exception:
                 sig["state"] = ""
+            # 2026-11-25 CEO「居民智能体也要能互相交互」：同街区近 3 天别人做过的事
+            # 作为**可选素材**喂进去（不是必答项——11-23 的「必须写没办成的事」
+            # 把成功率打到 18%，教训是素材可以给、要求不许硬加）。
+            # 观察面失败一律零漂移：模块缺失/文件坏 -> "" -> 提示词逐字同旧版。
+            try:
+                import observation_bus as _ob
+                _zone = citizen_zone(text)
+                sig["_zone"] = _zone
+                sig["observe"] = _ob.block_for(cid, _zone)
+            except Exception:  # noqa: BLE001 - 观察面绝不阻断生成
+                sig["_zone"] = ""
+                sig["observe"] = ""
             # 2026-11-19 夜 CEO「文笔风格要多样化，针对不同人群年龄」：
             # 实测六个年龄带的中位长度 66–68 字、句读密度 8.97–9.15 几乎完全重合
             # ——六岁和七十八岁用同一个呼吸写字。这里按年龄（职业微调）定文笔档位。
@@ -5019,6 +5034,13 @@ def main():
             continue
         paths.append(p)
         done.append(cid)
+        # 2026-11-25：环落盘即发布到观察总线——同街区的人明天能「看见」这条。
+        # 只在真落环后写（同内容重渲染/被拒都不算），失败静默，绝不阻断产线。
+        try:
+            import observation_bus as _obw
+            _obw.append(cid, sig.get("_zone") or "", line)
+        except Exception:  # noqa: BLE001
+            pass
         cursor[cid] = {"v": 1, "last": today(),
                        "next": (datetime.date.today() + datetime.timedelta(days=COOLDOWN_DAYS)).isoformat(),
                        "n": cursor.get(cid, {}).get("n", 0) + 1}

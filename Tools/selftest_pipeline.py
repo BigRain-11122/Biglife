@@ -188,6 +188,33 @@ def r6_metric_negative_control(tmp):
           "B 卡零命中（负控通过）")
 
 
+def r7_observation_bus(tmp):
+    """居民互相交互的通道：确定性取样 / 同城区隔离 / 排除自己 / 时间衰减。
+
+    2026-11-25 CEO「居民智能体也要能互相交互」：这层如果漂移（同一个人重生成看到
+    不同的街上事），年轮会跟着漂；如果跨城区串味，82 个街区会糊成一锅。
+    """
+    import observation_bus as ob
+
+    bus = os.path.join(tmp, "obs.jsonl")
+    ob.append("C-92001", "城东", "把巷口的旧水缸挪到墙根，压住了漏雨的缝", path=bus)
+    ob.append("C-92002", "城东", "新到的竹筐在门口摞了三层，绳子还没系", path=bus)
+    ob.append("C-92003", "城西", "修鞋的摊子被风掀了半张棚布", path=bus)
+    ob.append("C-92009", "城东", "旧账本翻到末页，墨迹洇了一片", path=bus)
+
+    b1 = ob.block_for("C-92001", "城东", path=bus)   # 排除自己
+    b2 = ob.block_for("C-92001", "城东", path=bus)
+    check("R7 同街区能看见别人", "C-92002" in b1 or "C-92009" in b1, b1[:60].replace("\n", " "))
+    check("R7 排除自己", "C-92001" not in b1, "自己 %s 出现在观察里" % ("未" if "C-92001" not in b1 else "已"))
+    check("R7 确定性", b1 == b2, "两次取样%s" % ("一致" if b1 == b2 else "不一致"))
+    check("R7 城区隔离", "C-92003" not in b1, "城西的事没串进城东")
+    check("R7 空城区零漂移", ob.block_for("C-99999", "", path=bus) == "", "无城区 -> 空块")
+    old = ob.append("C-92010", "城东", "十天前的一件旧事", day="2026-01-01", path=bus)
+    pool = ob.load(path=bus, days=3)
+    check("R7 时间衰减", old and all(r["cid"] != "C-92010" for r in pool),
+          "近 3 天 %d 条，旧记录%s" % (len(pool), "已排除" if all(r["cid"] != "C-92010" for r in pool) else "仍在"))
+
+
 def r3_head_of_line(tmp):
     """队头死锁回归：已写今日年轮的卡不得再进 due 名单。"""
     reg = _mk_census(tmp)
@@ -349,7 +376,7 @@ def main():
     os.environ["BIGLIFE_SPREAD_HOURS"] = "1"
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
-        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control,
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control, r7_observation_bus,
                    f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
                    f4_bom_policy, f5_empty_pool, f6_concurrent_write):
             sub = os.path.join(tmp, fn.__name__)
