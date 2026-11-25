@@ -177,6 +177,41 @@ def r8_goal_progress(tmp):
           "goal_of.steps_done=%d（日历派生）" % gl.goal_of(cid, month, 10)["steps_done"])
 
 
+def r9_echo_feed(tmp):
+    """回执式记忆：B 引用 A → A 能看到「谁提到过我」。
+
+    T-20261126-04。判据与 interaction_audit 的严格引用同源（frag[:12] in text），
+    不许两套口径（判据同源律）。零漂移：无回执/未到喂日 → ""。
+    **喂日散列受当天日期影响**（hash(owner+day)%3）——夹具必须按散列挑一个
+    「今日到喂日」的 owner，而不是写死 id（否则换个日期跑就假红）。
+    """
+    import echo_feed as ef
+
+    path = os.path.join(tmp, "echo.jsonl")
+    owner = next("C-93%03d" % i for i in range(200)
+                 if ef._h("echo|C-93%03d|%s" % (i, TODAY)) % 3 == 0)
+    data = [
+        {"day": TODAY, "owner": owner, "by": "C-93002", "frag": "案头那把旧尺子归了位，纸角还压着"},
+        {"day": TODAY, "owner": owner, "by": "C-93003", "frag": "我把手边的旧线轴往窗台边挪了挪"},
+        {"day": TODAY, "owner": "C-93004", "by": "C-93005", "frag": "灶台边的铁锅刚刷了一遍"},
+    ]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        for d in data:
+            f.write(json.dumps(d, ensure_ascii=False) + "\n")
+    b = ef.block_for(owner, path=path)
+    b2 = ef.block_for(owner, path=path)
+    check("R9 被提及者拿到回执", "C-93002" in b and "C-93003" in b, b[:80].replace("\n", " "))
+    check("R9 回执确定性", b == b2, "两次取块%s" % ("一致" if b == b2 else "不一致"))
+    check("R9 别人的回执不串", ef.block_for("C-93099", path=path) == "", "无回执 -> 空")
+    # 喂日节流：同一 owner 换 7 个日期必有一天喂、有不止一天不喂（钉住策略本身，
+    # 不依赖今天的散列值）
+    fed = sum(1 for dd in range(1, 8)
+              if ef.block_for(owner, path=path, today="2026-11-%02d" % dd) != "")
+    check("R9 喂日节流", 0 < fed < 7, "7 天中 %d 天喂（应为 1-3）" % fed)
+    check("R9 措辞不指鹿为马", "你做的" not in b, "回执句用「的年轮里写到你」而非「你做的」")
+    check("R9 禁写成约定", "约好" in b and "不许" in b, "护栏句在位")
+
+
 def r5_glued_layout(tmp):
     """换行被吃的卡（**思想** …。- 2026-11-22 …**进化** v1.4）必须能自愈写入。
 
@@ -412,7 +447,7 @@ def main():
     os.environ["BIGLIFE_SPREAD_HOURS"] = "1"
     tmp = tempfile.mkdtemp(prefix="selftest-pipeline-")
     try:
-        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control, r7_observation_bus, r8_goal_progress,
+        for fn in (r1_stub_card, r2_glued_title, r3_head_of_line, r4_reflect_not_ring, r5_glued_layout, r6_metric_negative_control, r7_observation_bus, r8_goal_progress, r9_echo_feed,
                    f1_corrupt_cursor, f2_stale_lock, f3_llm_down,
                    f4_bom_policy, f5_empty_pool, f6_concurrent_write):
             sub = os.path.join(tmp, fn.__name__)

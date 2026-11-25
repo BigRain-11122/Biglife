@@ -3644,6 +3644,8 @@ def build_prompt(cid, text, sig):
     # 2026-11-25：街上观察块放在状态块之后、文笔档位之前——它和状态块同属
     # 「写什么」的正向输入，不是禁令。
     _observe_blk = sig.get("observe") or ""
+    # T-20261126-04：回执块与观察块同族（正向输入、可选不强制），紧随其后。
+    _echo_blk = sig.get("echo") or ""
     # 文笔档位（年龄决定呼吸、职业决定用词）：直接接在语言风格后面，
     # 因为它是「怎么说」而不是「说什么」，与 _voice_blk 同一族但更硬（带长度区间）。
     _reg_blk = sig.get("voice_reg") or ""
@@ -3666,7 +3668,7 @@ def build_prompt(cid, text, sig):
                    if _state_blk else "")
     return (f"你是超体宇宙城（一座赛博像素数字城市）的叙事市民「{cid}」。"
             f"你的人设：{p['species']}；职业：{p['prof']}；性格：{p['traits']}；信条：「{p['creed']}」；"
-            f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_observe_blk}{_region_blk}{_voice_blk}{_tic_blk}"
+            f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_observe_blk}{_echo_blk}{_region_blk}{_voice_blk}{_tic_blk}"
             f"你只能谈论以下真实发生的事（城市实况），禁止编造未列出的集团大事，禁止声称自己执行了集团任务：\n{ev}\n{life_blk}{rumor_blk}{city_blk}{goal_blk}{batch_blk}{bad_blk}{recent_blk}{today_blk}{opening_blk}"
             f"现在真实北京时间 {sig['now']}，今天{sig.get('weekday','')}（{'周末' if sig.get('weekend') else '工作日'}），上海实况天气：{wx}。\n"
             f"今天属于上面标明的工作日/周末：你人设里凡以「周末」或「工作日」为前置条件的习惯，只许写与今天同侧的进行态或完成态，另一侧只许作为未来打算句提及，写错侧视为编造。\n"
@@ -4865,6 +4867,13 @@ def main():
                     sig["city_digest"] = city_chronicle.city_digest(datetime.datetime.now())
                 except Exception:
                     sig["city_digest"] = ""
+            # T-20261126-04 回执式记忆：被别人引用过的居民，能看到「谁提到过我」。
+            # 失败零漂移；可选不强制（11-23 律：素材可以给、要求不许硬加）。
+            try:
+                import echo_feed as _ef
+                sig["echo"] = _ef.block_for(cid)
+            except Exception:  # noqa: BLE001 - 回执面绝不阻断生成
+                sig["echo"] = ""
             with SeatHeartbeat(cid):
                 # T-20261113-06 ①: per-resident wall-clock fuse (default 150s).
                 line = seat_call(build_prompt(cid, text, sig), sig, cid=cid)
