@@ -63,14 +63,22 @@ CACHE = os.path.join(CO, "state", "reconcile.json")
 CACHE_TTL = 300          # 秒；1 万张卡扫一遍约 8 秒，泵一轮可能问 20 次
 
 
-def _covered_cards(day):
-    """卡片真相：直接读卡面有没有当天年轮（export 会滞后，不能用它当判据）。
+# 2026-11-25 实锚（5 张卡每小时被重写一次的根因）：`_covered_cards` 的正则
+# `^- %s ` 只匹配**行首**，而「**年轮**- 2026-…」粘连形态的环不在行首 →
+# 卡面明明有环、reconcile 却判缺口 → 泵每小时 --force 重写 →
+# add_ring 的 _unstick 又把标题补上 → 下一小时再看又是粘连（同一提交里
+# 同时出现 +环行 和 -旧思想行）。修法：判据与产线同源（ec._ringed_today），
+# 任何"覆盖"判定必须复用唯一权威实现，不许自带一份正则。
+# （2026-11-20 老判据说明保留：export 会滞后不能当判据——这句仍然成立。）
+import sys
 
-    2026-11-20 实测：export 说缺口 45，卡面真相 105——差的 60 人是"写了没导出"
-    与"游标说已服务但卡上没有"两类，只看 export 会把真缺口藏掉。
-    """
-    import re
-    pat = re.compile(r"^- %s " % day, re.M)
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import evolve_citizen as _ec  # noqa: E402
+
+def _covered_cards(day):
+    """卡片真相：有没有当天年轮（与产线 add_ring 同一个判据 _ringed_today）。"""
     reg = os.path.join(CO, "census", "registry")
     covered, seen = set(), set()
     for root, _, fs in os.walk(reg):
@@ -79,13 +87,10 @@ def _covered_cards(day):
                 continue
             seen.add(f[:-3])
             try:
-                with open(os.path.join(root, f), encoding="utf-8", errors="replace") as fh:
-                    if pat.search(fh.read()):
-                        covered.add(f[:-3])
+                if _ec._ringed_today(os.path.join(root, f)):
+                    covered.add(f[:-3])
             except OSError:
                 pass
-    # 目标态只用 registry 里的真居民；census/anchors 是展示卡，不该算缺口
-    # （2026-11-20 实测：按 corpus.db 全集算，会多出 21 个 anchors 永远补不完）。
     return covered, seen
 
 
