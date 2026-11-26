@@ -303,6 +303,20 @@ def preflight():
         pass
     # 2026-11-26 CEO「建立好自动化任务」：每日一并验城市融合桥（32 席 id 对齐）。
     # 零 GPU、约 1 秒；只留痕不拦线（桥坏了城市照跑，只是页面看不到新居民）。
+    # 2026-11-26 共用技术底座 v1 §五：跨仓契约闸也进每日 preflight。
+    # 判据=集团根 Tools/city_contract_check.py（只读）：生产件 schema / 桥一致性 /
+    # 消费侧声明 / 相遇对称。红了只留痕（不拦产线），但**不许再对外说"已接通"**。
+    try:
+        _group = os.path.dirname(os.path.dirname(ROOT))
+        _cc = os.path.join(_group, "Tools", "city_contract_check.py")
+        if os.path.exists(_cc):
+            r = rl._run([PY, "-X", "utf8", _cc], timeout=180)
+            rl.log("preflight city_contract: %s rc=%d"
+                   % ("PASS" if r.returncode == 0 else "FAIL", r.returncode))
+            payload["contract"] = "PASS" if r.returncode == 0 else "FAIL"
+    except Exception as exc:  # noqa: BLE001
+        rl.log("preflight city_contract: ERROR %s" % type(exc).__name__)
+        payload["contract"] = "ERROR"
     try:
         cb = rl._run([PY, "-X", "utf8", os.path.join(HERE, "city_bridge_export.py"),
                       "--check"], timeout=180)
