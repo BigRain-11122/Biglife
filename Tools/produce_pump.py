@@ -434,6 +434,14 @@ def main():
             rl.log("pump viz_export rc=%d" % vr.returncode)
         except Exception as exc:  # noqa: BLE001
             rl.log("pump viz_export failed: %s" % exc)
+        # 2026-11-26 共用技术底座 v1（cph4/city-foundation.md）：居民行动闭环
+        # （位置/动作/相遇）先跑，桥再读它——顺序不能反。失败只留痕不拦线。
+        try:
+            ag = rl._run([PY, "-X", "utf8", os.path.join(HERE, "city_agents.py")],
+                         timeout=180)
+            rl.log("pump city_agents rc=%d" % ag.returncode)
+        except Exception as exc:  # noqa: BLE001
+            rl.log("pump city_agents failed: %s" % exc)
         # 2026-11-26 CEO 令「和硅基城市融合」：City3D 桥（32 席挂牌居民年轮/
         # 观察流/目标进度 → Unity StreamingAssets，Unity 侧只读）。失败不拦线。
         try:
