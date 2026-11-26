@@ -439,6 +439,14 @@ def main():
             rl.log("pump city_bridge rc=%d" % cb.returncode)
         except Exception as exc:  # noqa: BLE001
             rl.log("pump city_bridge failed: %s" % exc)
+        # 2026-11-26 CEO「创建一个运行页面」：总览页快照随批重建（~0.1 秒，
+        # 只读盘上几个文件），页面 60s 自重载就能看到新数字。
+        try:
+            rp = rl._run([PY, "-X", "utf8", os.path.join(HERE, "build_run_page.py")],
+                         timeout=120)
+            rl.log("pump run_page rc=%d" % rp.returncode)
+        except Exception as exc:  # noqa: BLE001
+            rl.log("pump run_page failed: %s" % exc)
 
     def _kick_tail(tag):
         t = threading.Thread(target=_do_tail, args=(tag,), daemon=True)
