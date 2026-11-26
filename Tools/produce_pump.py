@@ -301,6 +301,18 @@ def preflight():
                % (payload["verdict"], payload["rc"]))
     except Exception:  # noqa: BLE001
         pass
+    # 2026-11-26 CEO「建立好自动化任务」：每日一并验城市融合桥（32 席 id 对齐）。
+    # 零 GPU、约 1 秒；只留痕不拦线（桥坏了城市照跑，只是页面看不到新居民）。
+    try:
+        cb = rl._run([PY, "-X", "utf8", os.path.join(HERE, "city_bridge_export.py"),
+                      "--check"], timeout=180)
+        ok = cb.returncode == 0
+        rl.log("preflight city_bridge: %s"
+               % ("PASS" if ok else "FAIL rc=%d" % cb.returncode))
+        payload["bridge"] = "PASS" if ok else "FAIL"
+    except Exception as exc:  # noqa: BLE001
+        rl.log("preflight city_bridge: ERROR %s" % type(exc).__name__)
+        payload["bridge"] = "ERROR"
     try:
         os.makedirs(STATE, exist_ok=True)
         with open(PREFLIGHT, "w", encoding="utf-8") as f:
