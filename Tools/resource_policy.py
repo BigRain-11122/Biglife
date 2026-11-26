@@ -22,6 +22,11 @@ HOLIDAYS = os.path.join(CO, "state", "holidays.txt")
 OVERRIDE = os.path.join(CO, "state", "full-load.flag")
 
 FULL = {"conc": 6, "rq_limit": 60, "rq_shards": 3}
+# 2026-11-26 CEO「提高训练强度和频率」：夜窗 FULL 档 conc 6→8、重写额度 60→90。
+# 依据：GPU 实测 99% util / 31% mem / 90W（算力远未喂饱，瓶颈是请求并发）；
+# OLLAMA_NUM_PARALLEL=2 是单服务并行槽，8 段靠分片进程排队喂满。刹车仍是
+# 四道资源保留闸（VRAM/内存/swap/CPU），撞闸 resource_policy 自动回落。
+FULL_HIGH = {"conc": 8, "rq_limit": 90, "rq_shards": 4}
 # 2026-11-23 CEO 更正：「不是只跑轻量——**只要不触发 swap 硬盘狂读，内存/GPU/CPU
 # 留 10-20% 就好**」。所以真正的刹车不是时钟，是**资源保留量**：
 #   VRAM  ≤85%（BIGLIFE_VRAM_LIMIT，留 ~1.8GB）
@@ -74,7 +79,9 @@ def mode(now=None):
 
 
 def limits(now=None):
-    return FULL if mode(now) == "full" else SHARED
+    if mode(now) == "full":
+        return FULL_HIGH
+    return SHARED
 
 
 def set_offwork(until=None):
