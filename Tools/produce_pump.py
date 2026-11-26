@@ -325,7 +325,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=9.0, help="本轮时间预算")
     ap.add_argument("--batch", type=int, default=3)
-    ap.add_argument("--max-batches", type=int, default=20)
+    # 2026-11-26 单席提速 3.6 倍后，一轮从 32s 降到 8-12s，20 轮只要 3-4 分钟，
+    # 7 分钟窗口会剩下大半空转（实测上一窗 10 轮 433s，跑满预算但轮数是被上限
+    # 截断的假象）。上限抬到 120，让 deadline 成为唯一刹车；窗口收尾仍有兜底尾巴。
+    ap.add_argument("--max-batches", type=int, default=120)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -448,8 +451,21 @@ def main():
         except Exception as exc:  # noqa: BLE001
             rl.log("pump run_page failed: %s" % exc)
 
+    _tail_busy = threading.Lock()
+
     def _kick_tail(tag):
-        t = threading.Thread(target=_do_tail, args=(tag,), daemon=True)
+        # 2026-11-26 单飞：尾巴里跑 git add/commit。提速后一轮只要 8-12s，若每轮
+        # 都起一条尾巴，两条尾巴会同时抢 .git/index.lock（历史实弹：commit 假失败、
+        # 孤儿锁堵住整班）。尾巴本身是全量重建 + 提交盘上现状，跳过一轮不会漏数据，
+        # 下一轮或窗口收尾的兜底尾巴会把期间新增的年轮一并带上。
+        if not _tail_busy.acquire(blocking=False):
+            return
+        def _run():
+            try:
+                _do_tail(tag)
+            finally:
+                _tail_busy.release()
+        t = threading.Thread(target=_run, daemon=True)
         t.start()
         _tail_threads.append(t)
 
