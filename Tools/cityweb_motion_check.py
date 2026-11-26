@@ -23,7 +23,9 @@ def main():
     a = ap.parse_args()
     errs = []
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        # 必须开 GPU：headless 默认软件渲染会把 rAF 限速，dt 被封顶后内部时钟远慢于
+        # 真实时间，回放看起来"不动"（2026-11-26 实锚：同一页 18s 只走了 1.8s 时钟）
+        b = p.chromium.launch(args=["--enable-gpu"])
         pg = b.new_page(viewport={"width": 1280, "height": 800})
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(PAGE, wait_until="load")
