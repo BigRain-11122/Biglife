@@ -419,6 +419,14 @@ def main():
             rl.log("pump viz_export rc=%d" % vr.returncode)
         except Exception as exc:  # noqa: BLE001
             rl.log("pump viz_export failed: %s" % exc)
+        # 2026-11-26 CEO 令「和硅基城市融合」：City3D 桥（32 席挂牌居民年轮/
+        # 观察流/目标进度 → Unity StreamingAssets，Unity 侧只读）。失败不拦线。
+        try:
+            cb = rl._run([PY, "-X", "utf8", os.path.join(HERE, "city_bridge_export.py")],
+                         timeout=300)
+            rl.log("pump city_bridge rc=%d" % cb.returncode)
+        except Exception as exc:  # noqa: BLE001
+            rl.log("pump city_bridge failed: %s" % exc)
 
     def _kick_tail(tag):
         t = threading.Thread(target=_do_tail, args=(tag,), daemon=True)
