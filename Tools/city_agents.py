@@ -314,6 +314,25 @@ def main():
     io.open(p, "w", encoding="utf-8", newline="\n").write(
         json.dumps(out, ensure_ascii=False, indent=1))
 
+    # 相遇台账（2026-11-26 记忆闭环的输入面）：一条相遇 -> 两行，各自视角。
+    # 年轮提示词读它，才有机会写出"今天碰到过谁"；不写就是记忆环断的。
+    ep = os.path.join(AGDIR, "encounters-%s.jsonl" % day)
+    lines = []
+    for e in sim["events"]:
+        if e["type"] != "MEET":
+            continue
+        a_id, b_id = e["a"], e["b"]
+        for me, other in ((a_id, b_id), (b_id, a_id)):
+            snap = sim["timeline"][e["turn"]]["agents"][other]
+            lines.append(json.dumps({
+                "day": day, "turn": e["turn"], "cid": me, "other": other,
+                "other_name": (agents.get(other) or {}).get("name") or other,
+                "place": e["place"], "other_act": snap.get("label") or "",
+                "mates": bool(e.get("mates")),
+            }, ensure_ascii=False))
+    io.open(ep, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + ("\n" if lines else ""))
+    print("encounters: %d 行 -> %s" % (len(lines), os.path.basename(ep)))
+
     # 城市侧消费件（城市只读；缺目录则不写，不影响 BigLife 自身）
     if os.path.isdir(FV_OUT):
         q = os.path.join(FV_OUT, "agent-loop.json")

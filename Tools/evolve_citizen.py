@@ -3613,6 +3613,50 @@ def opening_seed_block(cid, sig=None):
             "「" + sk + "」——严禁原样照抄这句，换掉其中每一个词。\n")
 
 
+def encounter_block(cid, day=None, max_n=2):
+    """今天在这座城里碰见过谁（来自 city_agents 的行动闭环台账）。
+
+    为什么要有它：行动闭环产生了真实的相遇（同地点共现 + 关系面搭话），但如果
+    不喂给年轮，这条链就断在"事件写了没人读"——居民不会因为见过人而改变明天。
+    这是记忆闭环的第一段。
+
+    零漂移：缺文件/坏行 -> ""（提示词字节不变，同 observe/echo/goal 的关闭律）。
+    反编造：台账里只有"地点 + 对方当时在做的动作"，没有任何对话内容，所以措辞
+    必须限定在这两样上（许他写对方说了什么 = 让他编）。
+    """
+    day = day or today()
+    p = os.path.join(STATE_DIR, "agents", "encounters-%s.jsonl" % day)
+    try:
+        with open(p, encoding="utf-8") as _f:
+            rows = [json.loads(ln) for ln in _f if ln.strip()]
+    except (OSError, ValueError):
+        return ""
+    mine = [r for r in rows if r.get("cid") == cid]
+    if not mine:
+        return ""
+    # 同一个人一天见多面只提一次；按拍次取前两条，稳定不漂
+    seen, pick = set(), []
+    for r in sorted(mine, key=lambda x: int(x.get("turn") or 0)):
+        o = r.get("other")
+        if not o or o in seen:
+            continue
+        seen.add(o)
+        pick.append(r)
+        if len(pick) >= max_n:
+            break
+    if not pick:
+        return ""
+    parts = []
+    for r in pick:
+        nm = r.get("other_name") or r.get("other")
+        act = r.get("other_act") or ""
+        pl = r.get("place") or ""
+        parts.append("在「%s」碰到 %s%s" % (pl, nm, ("，对方正在" + act) if act else ""))
+    return ("【今天在这座城里】" + "；".join(parts)
+            + "。可以提一句，也可以不提；提就只写地点和他当时在做的事，"
+              "不要写他说了什么、也不要写你们约好了什么。\n")
+
+
 def build_prompt(cid, text, sig):
     p = persona_digest(text)
     ev = "\n".join("- " + e for e in viewpoint_events(text, sig)) or "- （今日无新城市事件）"
@@ -3847,6 +3891,9 @@ def build_prompt(cid, text, sig):
     _observe_blk = sig.get("observe") or ""
     # T-20261126-04：回执块与观察块同族（正向输入、可选不强制），紧随其后。
     _echo_blk = sig.get("echo") or ""
+    # T-20261126-05：今天在城里碰见过谁（行动闭环台账）。与观察/回执同族：
+    # 正向输入、可选不强制；缺台账 -> ""（零漂移）。
+    _meet_blk = encounter_block(cid, sig.get("day") or today())
     # 文笔档位（年龄决定呼吸、职业决定用词）：直接接在语言风格后面，
     # 因为它是「怎么说」而不是「说什么」，与 _voice_blk 同一族但更硬（带长度区间）。
     _reg_blk = sig.get("voice_reg") or ""
@@ -3876,7 +3923,7 @@ def build_prompt(cid, text, sig):
                    if _state_blk else "")
     return (f"你是超体宇宙城（一座赛博像素数字城市）的叙事市民「{cid}」。"
             f"你的人设：{p['species']}；职业：{p['prof']}；性格：{p['traits']}；信条：「{p['creed']}」；"
-            f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_observe_blk}{_echo_blk}{_region_blk}{_voice_blk}{_tic_blk}"
+            f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_observe_blk}{_echo_blk}{_meet_blk}{_region_blk}{_voice_blk}{_tic_blk}"
             f"你只能谈论以下真实发生的事（城市实况），禁止编造未列出的集团大事，禁止声称自己执行了集团任务：\n{ev}\n{life_blk}{rumor_blk}{city_blk}{goal_blk}{batch_blk}{bad_blk}{recent_blk}{today_blk}{open_tok_blk}{opening_blk}"
             f"现在真实北京时间 {sig['now']}，今天{sig.get('weekday','')}（{'周末' if sig.get('weekend') else '工作日'}），上海实况天气：{wx}。\n"
             f"今天属于上面标明的工作日/周末：你人设里凡以「周末」或「工作日」为前置条件的习惯，只许写与今天同侧的进行态或完成态，另一侧只许作为未来打算句提及，写错侧视为编造。\n"
