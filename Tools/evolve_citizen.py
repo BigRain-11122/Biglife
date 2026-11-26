@@ -619,6 +619,12 @@ CURSOR = os.path.join(STATE_DIR, "evolve-cursor.json")
 # 2026-11-26：全库按日扫描的缓存寿命（秒）。一轮泵 30s 上下、并发 2-4 个子进程，
 # 60s 让同批共享一次扫描；批内逐条去重另有 sig["batch_openings"] 兜底。
 _SCAN_TTL = 60.0
+# 2026-11-26 CEO 选 A「降产量保质量」：每天最多这么多条年轮（原量约 1 万/天）。
+# 依据：四批 68 条样本证明本机 9B 在万人/天的量上保不住质量——每修一项就冒
+# 下一类瑕疵（起手→天气→示例名→怪名断句），那是容量上限不是提示词问题。
+# 代价说清楚：10091 位居民按此配额，每人约 28 天轮一次；要更快就抬这个数。
+# --force 不走此闸（取样/补产用）。
+RING_DAILY_CAP = 360
 import group_root as _group_root  # D-20261028-04 组根解析律
 # v0.65 (2026-11-12 R2581, T-20261112-08): 开头骨架族配额闸。R2580 实证
 # 「修一个吸引子生一个」——抽象天气族压住后，手在X/我正把X 骨架 17 天单调
@@ -2173,6 +2179,12 @@ def ring_violations(line, sig, cid=None):
         # 人设自己的声口里本来就带这两个字 -> 豁免（同 T-20260925-01 口径）
         if _h2 and _h2 in otb and _h2 not in re.sub(r"\s+", "", sig.get("card_text") or "")[:40]:
             v.append("open-token")
+    # 2026-11-26：句长突跳（humanize Lever 2）**只做提示与度量，不做闸**。
+    # 实测两次：限 ≤6 字时整批只成 6/18；放宽到 ≤8 字仍然 6/18，而重试耗尽后席位
+    # 直接顺延——9B 在满足锚定律/禁天气/具体事三件事的同时写不出短句，这是容量
+    # 上限不是指令问题。闸留在这里会拿质量愿望换产量，故撤除；度量仍在
+    # Tools/review_panel.py（短句率列）与 build_prompt 的那句引导里。
+    # 换模型或人工改写时才重新考虑把它做成闸。
     # T-20261115-04 换靶线（2026-11-16 R3206）：12h 全城开口配额。
     # 同一开口12字被任一席位硬拒过，就整城摘牌 12h；命中即换人（不再烧 regen），
     # own-catchphrase 照旧豁免（承 T-20260925-01 人设声口）。
@@ -2375,6 +2387,11 @@ def gated_llm(prompt, sig, cid=None, max_regens=None):
                       + "\n你刚才那句里写进了内部编号（形如 C-00034 的居民代码）。"
                         "重写：市民嘴里不会说编号，要用名字或外号称呼那个人；"
                         "想不起叫他什么就别写名字，改成「对门那位」「隔壁那家」这类说法。")
+        if "no-short-sentence" in v:
+            prompt = (prompt
+                      + "\n你刚才那条句子长短太均匀了，读起来像一段说明文。重写："
+                        "**必须有一句不超过 6 个字**（比如「我没接话。」「他又问。」「差半寸。」），"
+                        "其余句子也要长短错开，别句句一般长。")
         if "batch-dup-phrase" in v:
             # v0.53 gap #72 (2026-10-24 R1930, T-20261024-09): the phrase gate
             # had no tail note, so the same citizens regenerated into the same
@@ -3002,6 +3019,22 @@ def wx_skip_block(cid, sig):
             "连「风把…吹得…」这种半句也不行。阻力必须来自人和物件，不许拿天气当借口。\n")
 
 
+# 句长突跳（burstiness）闸：抄自 harshaneel/humanize（650★ MIT）Lever 2 的硬规则
+# 「每 150 词至少一句 ≤6 词」，按中文一字≈一词折算成"整条约 68 字里至少一句 ≤6 字"。
+# 2026-11-26 实测：A 档 18 条短句率 0%（句句一般长），外部中文 AIGC 检测器给 0.567
+# 偏 AI——这是"读起来假"里少数可以机械量化的原因，故做成闸。
+_SENT_SPLIT = re.compile(r"[^。！？…]+[。！？…]*")
+
+
+def _sentence_lens(text):
+    return [len(s.strip()) for s in _SENT_SPLIT.findall(text or "") if s.strip()]
+
+
+def has_short_sentence(text, limit=8):
+    lens = _sentence_lens(text)
+    return bool(lens) and min(lens) <= limit
+
+
 def hot_open_tokens(counts, quota=0.10, top=3):
     """从今日开口台账里挑出「已经用滥的 2 字起手」（如 案头/刚把/手头）。
 
@@ -3301,6 +3334,24 @@ _OPEN_C = ("往边上挪了挪，", "从头数了一遍，", "归了归位，", 
 OPENING_SKELETONS = OPENING_SKELETONS + tuple(
     a + b + c for a in _OPEN_A for b in _OPEN_B for c in _OPEN_C)
 
+SKELETON_V2 = os.path.join(CO, "data", "opening-skeletons-v2.txt")
+
+
+def hand_skeletons():
+    """人工手写的起手句库（2026-11-26 CEO 选 A「降产量保质量」的落地面）。
+
+    为什么换成人工库：机器组合的 OPENING_SKELETONS（8000 条）治了逐字重复，
+    却制造生硬，而且起手词仍塌在案头/手头/刚把几个词上（2026-11-26 实测单批
+    18/18 全部以这几个词起手）。前案 2026-11-18 的结论就是「宁可人工写 200 条
+    自然骨架，不要机器拼 2800 条」——本文件即该结论的执行。
+    文件缺失 -> () -> 调用方退回组合池（零漂移律）。
+    """
+    try:
+        with open(SKELETON_V2, encoding="utf-8") as f:
+            return tuple(ln.strip() for ln in f if ln.strip())
+    except OSError:
+        return ()
+
 
 
 # v0.68 (2026-11-12 R2588, T-20261112-08 副作用收口): 闸禁一族起句、提示词却把模型
@@ -3514,7 +3565,10 @@ def opening_seed_block(cid, sig=None):
     # 改 md5 散列，相邻 cid 落到池子的随机位置，起手段自然分叉。
     import hashlib as _hl
     n = int(_hl.md5(cid.encode("utf-8")).hexdigest()[:8], 16)
-    skels = OPENING_SKELETONS
+    # 2026-11-26（CEO 选 A）：优先用人工手写骨架库；文件缺失才退回组合池。
+    _hand = hand_skeletons()
+    _using_hand = bool(_hand)
+    skels = _hand if _using_hand else OPENING_SKELETONS
     # R3220 (2026-11-16): 拒稿回灌闸。v0.65 只拿「今日已采纳」的开口做排除，而
     # hard-refuse 的开头写进 state/ring-refusals.jsonl 后再没人读过——同一骨架
     # 于是在一天里被逐字抄到拒也照发不误（11-15/11-16 实测：24 条拒稿 / 9 人 /
@@ -3547,6 +3601,13 @@ def opening_seed_block(cid, sig=None):
         if _keep:
             skels = _keep
     sk = skels[n % len(skels)]
+    if _using_hand:
+        # A 档（降产量保质量）：人工骨架只给"形状"，要求逐处替换成自己的事。
+        # 不再说"只借用骨架"，那句话会让 9B 保留头两个字接着换词照抄。
+        return ("本轮第一句按这个起手句的**形状**来写（这是真人写的句式，不是模板）："
+                "「" + sk + "」——保留它的句法节奏和断句位置，把里面的动作、物件、对象"
+                "**全部换成你卡面里真实会做的事**，一处都不许照抄原词；"
+                "写完这一句就往下写具体经过，不要写天气。\n")
     return ("本轮你的开场句式骨架（只借用这个起句的骨架，词必须自己换；"
             "骨架里不写天气、不写街景套话，填进去的动作只能是你人设里本来就有的日常）："
             "「" + sk + "」——严禁原样照抄这句，换掉其中每一个词。\n")
@@ -3798,7 +3859,10 @@ def build_prompt(cid, text, sig):
         "提自己也不许说编号。没有点名的人就别硬造一个名字。\n"
         "你说话的样子：别用谁都能说的通用叙述腔（「我把手边的X挪了挪」这类），"
         "带上你语言风格里自己的说法——底色词、行话、口头禅，顺口用一个就够，"
-        "别解释、别硬塞、别一段话里堆三个。\n")
+        "别解释、别硬塞、别一段话里堆三个。\n"
+        # 2026-11-26 抄自 humanize（650★ MIT）Lever 2：句长必须有突跳。
+        "句子长短要错开：这条年轮里**必须有一句不超过 6 个字**（像「我没接话。」「他又问。」），"
+        "别句句一般长——句句一样长读起来就是说明文。\n")
     # 2026-11-19 尾钉：状态块放在人设后面（正向输入），但实测 9B 跟的是「最近的
     # 那条指令」——首批 70 条里只有 24% 提到熟人，没办成的事一句都没落地。
     # 所以把它再钉一次到输出位（与天气护栏同一处证明有效的位置），措辞只讲形状。
@@ -4265,6 +4329,15 @@ def due_citizens(cursor, batch, force=None):
     if force:
         return [c for c in all_ids if c in force]
     t = datetime.date.today()
+    # 2026-11-26 CEO 选 A「降产量保质量」：日配额闸。计数直接读已加载的游标
+    # （last==今天 即今日已产），零额外 I/O；配额用尽 -> 空池，泵自动把窗口
+    # 让给 work_scheduler/人设重写，不做无意义的重复生成。
+    _left = RING_DAILY_CAP - sum(
+        1 for _c in cursor.values() if str(_c.get("last") or "") == t.isoformat())
+    if _left <= 0:
+        return []
+    if batch > _left:
+        batch = _left
     # R1883: never-evolved first. A single ascending list let cooldown-expired
     # low IDs starve the 5k+ never-ringed cards (coverage froze at 4,851 while
     # re-evolving the same cohort). Fresh faces grow the city; repeats only
