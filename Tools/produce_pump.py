@@ -365,6 +365,66 @@ def main():
         print("PUMP warm-probe-failed", flush=True)
         return 1
 
+    # 2026-11-26 算力利用（CEO「好好利用本地的算力」）：收尾面后台线程化。
+    # 定义必须放在 while 循环**之前**（局部函数后定义前引用=UnboundLocalError，
+    # 本轮首跑即抓）。幂等性：git add/commit 幂等（rc=1=无改动）；export/viz
+    # 全量重建，乱序完成只会多算一次不坏数据；git 锁自愈逻辑原样保留。
+    import threading
+    _tail_threads = []
+
+    def _do_tail(tag):
+        try:
+            _git = ["git", "-C", ROOT]
+            ra = rl._run(_git + ["add", "--", "census/registry"], timeout=300)
+            rc = rl._run(_git + ["commit", "-q", "-m",
+                                 "年轮环(并发批) %s [via BigLife-Pump]"
+                                 % datetime.date.today().isoformat(),
+                                 "--", "census/registry"], timeout=300)
+            # 2026-11-18 假绿修复：只看 rc，不看「有没有抛异常」（_run 不因
+            # rc≠0 抛异常；孤儿锁期间 add/commit 全失败日志却一路写 ok）。
+            if ra.returncode != 0 or rc.returncode not in (0, 1):
+                _err = ((rc.stderr or "") + (rc.stdout or "")
+                        + (ra.stderr or ""))[:160].replace("\n", " ")
+                rl.log("pump commit FAILED rc=add%s/commit%s %s"
+                       % (ra.returncode, rc.returncode, _err))
+                # 孤儿锁自愈：无存活 git 进程却锁着 >10 分钟 → 清掉重试一次
+                if "index.lock" in _err:
+                    try:
+                        _lk = os.path.join(ROOT, ".git", "index.lock")
+                        if os.path.exists(_lk) and (time.time() - os.path.getmtime(_lk)) > 600:
+                            os.remove(_lk)
+                            ra = rl._run(_git + ["add", "--", "census/registry"], timeout=300)
+                            rc = rl._run(_git + ["commit", "-q", "-m",
+                                                 "年轮环(并发批·锁自愈) %s [via BigLife-Pump]"
+                                                 % datetime.date.today().isoformat(),
+                                                 "--", "census/registry"], timeout=300)
+                            rl.log("pump commit retry-after-lockfix rc=add%s/commit%s"
+                                   % (ra.returncode, rc.returncode))
+                    except OSError as _le:
+                        rl.log("pump lockfix failed: %s" % _le)
+            else:
+                rl.log("pump commit: ok (%s)" % tag)
+        except Exception as exc:  # noqa: BLE001
+            rl.log("pump commit failed: %s" % exc)
+        try:
+            er = rl._run([PY, "-X", "utf8", os.path.join(HERE, "export_rings.py")],
+                         timeout=180)
+            rl.log("pump export today-rings rc=%d" % er.returncode)
+        except Exception as exc:  # noqa: BLE001
+            rl.log("pump export failed: %s" % exc)
+        # 2026-11-26 CEO 令「Three.js 硅基城市」数据闭环（失败只留痕不拦线）
+        try:
+            vr = rl._run([PY, "-X", "utf8", os.path.join(HERE, "viz_export.py")],
+                         timeout=300)
+            rl.log("pump viz_export rc=%d" % vr.returncode)
+        except Exception as exc:  # noqa: BLE001
+            rl.log("pump viz_export failed: %s" % exc)
+
+    def _kick_tail(tag):
+        t = threading.Thread(target=_do_tail, args=(tag,), daemon=True)
+        t.start()
+        _tail_threads.append(t)
+
     while len(rounds) < args.max_batches:
         if time.time() >= deadline:
             gate_reason = "budget"
@@ -394,6 +454,13 @@ def main():
         rl.log("pump batch %d: wrote=%d due=%s rc=%d %.0fs | %s" % (
             len(rounds), res["written"], res["due"], res["rc"], res["seconds"],
             " ".join("%s=%d" % kv for kv in sorted((res.get("reasons") or {}).items()))))
+        # 2026-11-26 算力利用（CEO「好好利用本地的算力」）：批间空隙实测占窗口
+        # 65%（收尾面 audit/commit/export/viz 全串行时两槽全闲，今日 67 窗：
+        # 批内 173 分钟 vs 总 497 分钟）。正法=上一批的收尾面后台线程化，下一批
+        # LLM 推理与 git/导出并行。幂等：commit rc=1=无改动、export/viz 全量重建
+        # 多算一次不坏数据。定义见下方 _kick_tail（在循环前绑定）。
+        if res["written"] > 0:
+            _kick_tail("batch-%d" % len(rounds))
         # 收手判据（2026-11-17 审查加固）：
         #   rc!=0 且 written=0  = 整批失败（模型超时/异常），不是"due 用尽"，
         #   必须如实记成 batch-failed，否则运维看回执会以为今天已经写完。
@@ -465,60 +532,11 @@ def main():
             rl.log("pump audit batch_audit rc=%d" % ra.returncode)
         except Exception as exc:  # noqa: BLE001 - 审查失败不能停线
             rl.log("pump audit failed: %s" % exc)
-        # 并发子进程带 --no-commit，这里统一提交一次（避免 git 抢锁）
-        if conc > 1:
-            try:
-                _git = ["git", "-C", ROOT]
-                ra = rl._run(_git + ["add", "--", "census/registry"], timeout=300)
-                rc = rl._run(_git + ["commit", "-q", "-m",
-                                     "年轮环(并发批) %s [via BigLife-Pump]"
-                                     % datetime.date.today().isoformat(),
-                                     "--", "census/registry"], timeout=300)
-                # 2026-11-18 假绿修复：原来只看「没抛异常」就记 ok，而 _run 从不
-                # 因 rc≠0 抛异常——15:56 起的孤儿 index.lock 让 add/commit 全数
-                # 失败，日志却一路写 ok，16 分钟的年轮写了没进库（302 个文件悬空）。
-                # 现在看 rc（commit rc=1 = 无改动可提交，属正常），并把 stderr 摘要写进日志。
-                if ra.returncode != 0 or rc.returncode not in (0, 1):
-                    _err = ((rc.stderr or "") + (rc.stdout or "")
-                            + (ra.stderr or ""))[:160].replace("\n", " ")
-                    rl.log("pump commit FAILED rc=add%s/commit%s %s"
-                           % (ra.returncode, rc.returncode, _err))
-                    # 孤儿锁自愈：无存活 git 进程却锁着 >10 分钟 → 清掉重试一次
-                    if "index.lock" in _err:
-                        try:
-                            _lk = os.path.join(ROOT, ".git", "index.lock")
-                            if os.path.exists(_lk) and (time.time() - os.path.getmtime(_lk)) > 600:
-                                os.remove(_lk)
-                                ra = rl._run(_git + ["add", "--", "census/registry"], timeout=300)
-                                rc = rl._run(_git + ["commit", "-q", "-m",
-                                                     "年轮环(并发批·锁自愈) %s [via BigLife-Pump]"
-                                                     % datetime.date.today().isoformat(),
-                                                     "--", "census/registry"], timeout=300)
-                                rl.log("pump commit retry-after-lockfix rc=add%s/commit%s"
-                                       % (ra.returncode, rc.returncode))
-                        except OSError as _le:
-                            rl.log("pump lockfix failed: %s" % _le)
-                else:
-                    rl.log("pump commit: ok (conc=%d)" % conc)
-            except Exception as exc:  # noqa: BLE001
-                rl.log("pump commit failed: %s" % exc)
-        # 消费接口（CEO「一定用的上」）：把今日年轮导出成下游可读流，约 0.3 秒。
-        # 下游 = Unity 居民气泡 / HTML 看板 / 短视频取材，统一读 today-rings.jsonl。
-        try:
-            er = rl._run([PY, "-X", "utf8", os.path.join(HERE, "export_rings.py")],
-                         timeout=180)
-            rl.log("pump export today-rings rc=%d" % er.returncode)
-        except Exception as exc:  # noqa: BLE001
-            rl.log("pump export failed: %s" % exc)
-        # 2026-11-26 CEO 令「Three.js 硅基城市」数据闭环：today-rings 出来后立刻
-        # 重建 city-viz.json（街区/居民点/观察飞线）。同一触发点、单一事实源，
-        # 可视化端 60s 轮询同文件——没有任何手改环节。失败只留痕不拦线。
-        try:
-            vr = rl._run([PY, "-X", "utf8", os.path.join(HERE, "viz_export.py")],
-                         timeout=300)
-            rl.log("pump viz_export rc=%d" % vr.returncode)
-        except Exception as exc:  # noqa: BLE001 - 可视化面失败不阻断产线
-            rl.log("pump viz_export failed: %s" % exc)
+        # commit/export/viz 已由每批的 _kick_tail 后台做（见循环前定义）。
+        # 这里只等在飞的收尾线程落定 + 兜底一次（幂等，多算不坏）。
+        for _t in _tail_threads:
+            _t.join(timeout=90)
+        _do_tail("window-end")
 
     el = round(time.time() - started, 1)
     payload = {
