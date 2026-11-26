@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """city_bridge_export.py — BigLife ⇄ City3D 融合桥（BigLife 侧导出面）。
 
 设计（2026-11-26 CEO 令「和硅基城市融合」，方案=docs/CITY3D-BRIDGE-PLAN-v1.md）：
@@ -27,9 +27,13 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import goals as gl  # noqa: E402
 import evolve_citizen as ec  # noqa: E402
 
-CITY3D = r"D:\FluxGroup\gaming\FluxVerse\City3D"
-STREET = os.path.join(CITY3D, "Assets", "CitySim", "residents-street.json")
-OUT = os.path.join(CITY3D, "Assets", "StreamingAssets", "city-bridge.json")
+# 2026-11-26：Unity City3D 已退役（FluxVerse 0f1490e4），桥数据宿主迁至
+# world-public/（verify 门后晋升面同族）；32 席名册仍读旧工程的 git 落盘件
+# （residents-street.json 未被 retire 提交删除，是仅存的资产）。CityWeb 的
+# export-city-data.ps1 从这里读。
+FV = r"D:\FluxGroup\gaming\FluxVerse"
+STREET = os.path.join(FV, "world-public", "residents-street.json")
+OUT = os.path.join(FV, "world-public", "city-bridge.json")
 VIZ = os.path.join(CO, "census", "export", "city-viz.json")
 ECHO = os.path.join(CO, "state", "echo-feed.jsonl")
 REG = os.path.join(CO, "census", "registry")
@@ -70,6 +74,18 @@ def _rings_by_cid(ids):
     return out
 
 
+def _district_of(cid):
+    """居民子区 = registry 文件夹名（GM/QT/MD/NS/OR/RV/anchors）。
+
+    2026-11-26 实锚：观察流边遍布全城 1 万人，32 席挂牌里两头恰好在名单中的
+    极少 → CityWeb 画不出弧（arcs=0）。补 district 后可视化可退化画「城区→
+    城区」传播弧——语义仍真（GAME 城的事传到 QUANT 城），且不依赖挂牌与否。
+    判据同源：文件夹名与 today-rings.district 同一来源。
+    """
+    p = ec.find_card(cid) if cid else None
+    return os.path.basename(os.path.dirname(p)) if p else ""
+
+
 def _echo_edges():
     out = []
     try:
@@ -84,7 +100,10 @@ def _echo_edges():
                     e = json.loads(line)
                 except ValueError:
                     continue
-                out.append({"owner": e.get("owner"), "by": e.get("by"),
+                owner, by = e.get("owner"), e.get("by")
+                out.append({"owner": owner, "by": by,
+                            "owner_d": _district_of(owner),
+                            "by_d": _district_of(by),
                             "day": e.get("day"), "frag": (e.get("frag") or "")[:40]})
     except OSError:
         pass
