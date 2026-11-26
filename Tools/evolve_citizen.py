@@ -2070,6 +2070,10 @@ def ring_violations(line, sig, cid=None):
                  r"|\.(?:jsonl|json|md|py|html|csv|txt|log)(?![A-Za-z0-9])",
                  line or "", re.I):
         v.append("latin-debris")
+    # 2026-11-26：居民编号漏进正文。实测 C-00217 那条写出「C-00034 退了三张旧票根」
+    # ——照抄了喂进 prompt 的邻居 id。市民不会用编号称呼人（T-20260925-01 人设声口律）。
+    if re.search(r"(?<![A-Za-z0-9])[A-Z]-\d{3,5}(?!\d)", line or ""):
+        v.append("id-leak")
     # v0.45 gap #66 (2026-10-11 R868, T-20261011-01): verbatim self-ring dedup -
     # a new ring byte-identical to one of THIS card's own historical rings is a
     # zero-increment copy (复读机面); the card-FACE catchphrase repeat stays legal
@@ -2160,6 +2164,15 @@ def ring_violations(line, sig, cid=None):
         if len(op) >= 8 and op in tob:
             if op not in re.sub(r"\s+", "", sig.get("card_text") or ""):
                 v.append("today-dup-opening")
+    # 2026-11-26：起手词配额闸。上面的 today-dup-opening 比 12 字整体，模型换词照抄
+    # 头两个字时就永远不等（案头这面红铜 / 案头那张单子 / 案头这堆单据）。
+    # 单批实测 18 条里 9 条以「案头」起手。这里按 2 字前缀判当日是否用滥。
+    otb = sig.get("open_token_ban")
+    if isinstance(otb, (set, list, tuple)) and otb:
+        _h2 = re.sub(r"\s+", "", (line or "").strip("「」\"“”"))[:2]
+        # 人设自己的声口里本来就带这两个字 -> 豁免（同 T-20260925-01 口径）
+        if _h2 and _h2 in otb and _h2 not in re.sub(r"\s+", "", sig.get("card_text") or "")[:40]:
+            v.append("open-token")
     # T-20261115-04 换靶线（2026-11-16 R3206）：12h 全城开口配额。
     # 同一开口12字被任一席位硬拒过，就整城摘牌 12h；命中即换人（不再烧 regen），
     # own-catchphrase 照旧豁免（承 T-20260925-01 人设声口）。
@@ -2316,7 +2329,7 @@ def gated_llm(prompt, sig, cid=None, max_regens=None):
     for _att in range(1 + max_regens):
         prompt = base_prompt
         line = llm(prompt)
-        v = ring_violations(line, sig)
+        v = ring_violations(line, sig, cid=(sig or {}).get("cid"))
         if not v:
             return line
         # T-20261115-04 换靶线：全城开口配额命中即换人（同人重试已被 R3115 证伪），
@@ -2343,6 +2356,25 @@ def gated_llm(prompt, sig, cid=None, max_regens=None):
                       + line.strip()[:20]
                       + "」）与本轮另一位居民雷同。重写：第一个短句必须完全换一种写法，"
                       + "先写本居民此刻" + _hand_word(sig) + "正在做的一件小事，再带今日实况。")
+        if "wx-skip-weather" in v:
+            # 2026-11-26：分流席的天气闸第一次真正生效（以前 wx_skip_block 恒空）。
+            # 尾钉一条具名指令：只说"不许写天气"模型会换个天气词接着写。
+            prompt = (prompt
+                      + "\n你刚才那句里写了天气（「" + line.strip()[:40]
+                      + "」）。本条明令不许提任何天气：风、雨、云、日头、雾气、天色一个字都不许出现，"
+                        "「风把…吹…」这种半句也不行。重写：阻力改成来自人（谁插了一下、谁不肯）"
+                        "或物件（卡住、缺件、对不上），不要再换一个天气词。")
+        if "open-token" in v:
+            prompt = (prompt
+                      + "\n你刚才那句的起手词是「" + line.strip()[:6]
+                      + "」，这个起手今天全城已经用滥。重写：第一个字必须换掉，"
+                        "直接从动作或对象本身写起（谁在做什么、哪样东西怎么样），"
+                        "不要再用「案头/手头/刚把/才搁」这类开场。")
+        if "id-leak" in v:
+            prompt = (prompt
+                      + "\n你刚才那句里写进了内部编号（形如 C-00034 的居民代码）。"
+                        "重写：市民嘴里不会说编号，要用名字或外号称呼那个人；"
+                        "想不起叫他什么就别写名字，改成「对门那位」「隔壁那家」这类说法。")
         if "batch-dup-phrase" in v:
             # v0.53 gap #72 (2026-10-24 R1930, T-20261024-09): the phrase gate
             # had no tail note, so the same citizens regenerated into the same
@@ -2951,16 +2983,49 @@ def weather_recap(wx, seed=None, banned=None):
             % (wx, rule, wind, variant))
 
 def wx_skip_block(cid, sig):
-    """天气分流已废止（2026-11-18 实测）。
+    """按席确定性分流：约 1/3 的席位本条不写天气，其余照常。
 
-    原设计：2/3 席次明确要求「本轮不写天气」。实锚（今日 3691 条年轮，
-    允许组 1204 条 / 禁止组 2487 条）：两组「风」占比 72.8% vs 73.7%——
-    分流对模型零效果；而闸侧的 `wx-skip-weather` 分支因为调用点没传 cid
-    从未生效（见 ring_violations 调用处），等于一道隐形的空转规则。
-    留着它只会与同段「按实况量级写」的引导自相矛盾（禁与写同时下达），
-    故整体废止：天气统一为「至多一句、只说亲历」，不再按席次分流。
+    历史两次结论都保留在这里，别把它们读混：
+      - 2026-11-18：2/3 席次在 prompt 里写「本轮不写天气」，允许组/禁止组的风
+        占比 72.8% vs 73.7% —— **提示词分流对模型零效果**；
+      - 同日的闸侧 `wx-skip-weather` 分支因为 wx_skip_block 恒返回 ""，
+        从来没有真正生效过（分流被整体废止时把闸一起关掉了）。
+    2026-11-26 复核：一批 18 条里 16 条含风（89%），母题库里一个风字都没有 ——
+    风是模型自己找的"最省事的摩擦"。所以恢复分流，但**靠闸生效**，prompt 只给
+    一句短指令；先从 1/3 席开始（可测可控），不回到 2/3。
     """
-    return ""
+    h = hashlib.md5(("wxskip|" + str(cid or "") + "|" + str((sig or {}).get("day") or today()))
+                    .encode("utf-8")).hexdigest()
+    if int(h[:8], 16) % 3 != 0:
+        return ""
+    return ("本条年轮不许出现任何天气字样——风、雨、云、日头、雾气、天色都不许，"
+            "连「风把…吹得…」这种半句也不行。阻力必须来自人和物件，不许拿天气当借口。\n")
+
+
+def hot_open_tokens(counts, quota=0.10, top=3):
+    """从今日开口台账里挑出「已经用滥的 2 字起手」（如 案头/刚把/手头）。
+
+    为什么按 2 字：现有的 today-dup-opening 闸比对 12 字整体，而模型抄骨架时
+    只保留开头两个字、后面换词（案头这面红铜 / 案头那张单子 / 案头这堆单据），
+    12 字永不相等 → 闸抓不到。2026-11-26 实测：单批 18 条里 9 条以「案头」起手，
+    而全城当日该前缀占比 13.5%，是第二名（6.4%）的两倍多。
+    counts = {opening12: 当日次数}；样本不足时返回 []（不判，零漂移）。
+    """
+    try:
+        tot = sum(int(v) for v in counts.values())
+    except (AttributeError, TypeError, ValueError):
+        return []
+    if tot < 200:
+        return []
+    agg = {}
+    for k, v in counts.items():
+        k = re.sub(r"\s+", "", str(k or ""))
+        if len(k) < 2:
+            continue
+        agg[k[:2]] = agg.get(k[:2], 0) + int(v)
+    hot = [p for p, c in agg.items() if c / float(tot) > quota]
+    hot.sort(key=lambda p: -agg[p])
+    return hot[:top]
 
 
 def time_recap(sig):
@@ -3588,6 +3653,15 @@ def build_prompt(cid, text, sig):
     today_blk = ("今天全城已经有 %d 类开场被用到滥（集中在天气句与「今天先记一句：」"
                  "这类总起句上），开场句严禁落进这两类；请从你自己此刻%s"
                  "正在做的具体小动作写起。\n" % (len(_tbl), _hw)) if _tbl else ""
+    # 2026-11-26：起手词点名。模型抄骨架时只保留头两个字（案头/手头/刚把），
+    # 后面换词，于是 12 字永不重复而"起手感"完全一样。这里把用滥的 2 字起手
+    # 直接点名（不是整句），并说明禁的是起手不是内容。空集 -> ""（零漂移）。
+    _otb = [t for t in (sig.get("open_token_ban") or []) if t]
+    open_tok_blk = ("今天全城年会里，这几个起手词已经用滥了：「"
+                    + "」「".join(_otb)
+                    + "」。本条年轮的第一个字不许落在这些词上（换一个完全不同的开头，"
+                      "直接写动作或对象本身），说的是起手形状，不是让你不许写这件事。\n"
+                    ) if _otb else ""
     # v0.67 T-20261112-05: 第二句软引导（越线族点名）。空集 -> ""（零漂移，
     # 同 #70/#71/#79 的面缺失即关闭律）；只写提示词，不进 ring_violations。
     _sb = sig.get("second_ban") or set()
@@ -3716,8 +3790,12 @@ def build_prompt(cid, text, sig):
     # 因为它是「怎么说」而不是「说什么」，与 _voice_blk 同一族但更硬（带长度区间）。
     _reg_blk = sig.get("voice_reg") or ""
     _voice_blk = (
-        "称呼别人一律用名字或外号（老张/阿婆/小周/修鞋的老许），严禁用编号；"
-        "提自己也不许说编号。\n"
+        # 2026-11-26：原来这里举例「老张/阿婆/小周/修鞋的老许」，结果一批 15 条里
+        # 有 7 条出现「老许」——9B 把示例当默认值逐字照抄（同 11-18 判例：prompt
+        # 里给措辞示例=让模型照抄）。示例只留形状（怎么称呼），不给具体名字；
+        # 该用谁，从你自己人设里的熟人/关系块里取。
+        "称呼别人一律用你人设里那些熟人的名字或外号，严禁用编号；"
+        "提自己也不许说编号。没有点名的人就别硬造一个名字。\n"
         "你说话的样子：别用谁都能说的通用叙述腔（「我把手边的X挪了挪」这类），"
         "带上你语言风格里自己的说法——底色词、行话、口头禅，顺口用一个就够，"
         "别解释、别硬塞、别一段话里堆三个。\n")
@@ -3735,7 +3813,7 @@ def build_prompt(cid, text, sig):
     return (f"你是超体宇宙城（一座赛博像素数字城市）的叙事市民「{cid}」。"
             f"你的人设：{p['species']}；职业：{p['prof']}；性格：{p['traits']}；信条：「{p['creed']}」；"
             f"语言风格：{_lang}；日常：{p['behavior']}。\n{_reg_blk}{mem}{_state_blk}{_observe_blk}{_echo_blk}{_region_blk}{_voice_blk}{_tic_blk}"
-            f"你只能谈论以下真实发生的事（城市实况），禁止编造未列出的集团大事，禁止声称自己执行了集团任务：\n{ev}\n{life_blk}{rumor_blk}{city_blk}{goal_blk}{batch_blk}{bad_blk}{recent_blk}{today_blk}{opening_blk}"
+            f"你只能谈论以下真实发生的事（城市实况），禁止编造未列出的集团大事，禁止声称自己执行了集团任务：\n{ev}\n{life_blk}{rumor_blk}{city_blk}{goal_blk}{batch_blk}{bad_blk}{recent_blk}{today_blk}{open_tok_blk}{opening_blk}"
             f"现在真实北京时间 {sig['now']}，今天{sig.get('weekday','')}（{'周末' if sig.get('weekend') else '工作日'}），上海实况天气：{wx}。\n"
             f"今天属于上面标明的工作日/周末：你人设里凡以「周末」或「工作日」为前置条件的习惯，只许写与今天同侧的进行态或完成态，另一侧只许作为未来打算句提及，写错侧视为编造。\n"
             f"今天日期是 {sig.get('day')} 号（{sig.get('day_parity')}）：你人设里凡以「单日/双日/逢单/逢双」等日期奇偶为前置条件的习惯，只许写与今天同侧的进行态或完成态；另一侧严禁写成今天已发生或正在发生，只许以规则自述（人设原文规则句可原样引用）、按规则的自然推论或未来打算句式提及，严禁借引用断言今天发生了错侧动作，写错侧视为编造；同样严禁把你卡面没有奇偶前置的习惯硬捆绑到单日/双日名下——卡面没有的规则不得借日期之名新造，日期奇偶只许与你人设原文里真带奇偶字样的规则搭配。\n"
@@ -4420,7 +4498,7 @@ def proposal_violations(line, sig, evs):
     """机审门提案节 (契约§一 gate 字段): 年轮诚实门全项 (ring_violations 复用)
     + 锚定校验 (anchor-missing) + 建议/计划语态闭集标记 (voice-missing — AGENCY
     意图句律同源的确定性代理, 非状态断言)。"""
-    v = ring_violations(line, sig)
+    v = ring_violations(line, sig, cid=(sig or {}).get("cid"))
     # 2026-11-13 R2810 (T-20261113-02 修法②): FluxVerse 事件流可整日零生活行
     # （当日/近日尾部全为 GAME_STAGE/COMMIT/OS_TICK 机器账＋机队显存报告，本司
     # scrub 后全灭 → sig["events"]=0）。空清单下事件锚不可满足，恒 anchor-missing
@@ -4840,6 +4918,10 @@ def main():
         {g: c for g, c in _tgrams.items() if c >= _tmin})
     sig["today_ban_openings"] = {k for k, c in _tcount.items()
                                  if c >= TODAY_OPEN_HARD and len(k) >= 8}
+    # 2026-11-26：2 字起手配额（12 字整体闸抓不到"换词照抄头两个字"的写法）
+    sig["open_token_ban"] = hot_open_tokens(_tcount)
+    if sig["open_token_ban"]:
+        print("hot opening tokens banned: %s" % ",".join(sig["open_token_ban"]), flush=True)
     save_today_openings(_tcount)
     if sig["today_ban_openings"]:
         print("today-dup openings banned: %d (top=%s)" % (
