@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """居民产线值守席（Steward）：按既定决策宪章自己判、自己动手、全程留台账。
 
 为什么要有它
@@ -362,10 +362,13 @@ def ensure_ollama(timeout_s=45):
     # 2026-11-20 12:5x 实锚：自愈起的 serve **不带任何环境变量**，于是
     # OLLAMA_NUM_PARALLEL 回落到默认、ctx 回到 8192——等于每次自愈都偷偷降级，
     # 而进程还在、模型还驻留，看板只显示"显存占满、GPU 20%"。所以自启必须
-    # 复刻调优参数（并行 2、ctx 6144、常驻 30m），否则恢复=掉档。
+    # 复刻调优参数（并行 4、ctx 6144、常驻 30m），否则恢复=掉档。
+    # 2026-11-26 CEO「尽可能的并行生成」：并行槽 2→4。依据=泵夜窗可开 8 段，
+    # 但 ollama 只有 2 槽时实际只有 2 个在算、其余排队——**这才是并行的真天花板**
+    # （不是泵的段数）。9B@6144 每槽 KV 约 0.5GB，4 槽约 2GB，实测显存安全。
     ps = ("$e = Join-Path $env:LOCALAPPDATA 'Programs\\Ollama\\ollama.exe'; "
           "if (Test-Path $e) { $q = [char]34 + $e + [char]34 + ' serve'; "
-          "$env:OLLAMA_NUM_PARALLEL='2'; $env:OLLAMA_NUM_CTX='6144'; "
+          "$env:OLLAMA_NUM_PARALLEL='4'; $env:OLLAMA_NUM_CTX='6144'; "
           "$env:OLLAMA_KEEP_ALIVE='30m'; $env:OLLAMA_MAX_LOADED_MODELS='1'; "
           "$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create "
           "-Arguments @{ CommandLine = $q }; $r.ReturnValue } else { -2 }")

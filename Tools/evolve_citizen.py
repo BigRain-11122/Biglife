@@ -616,6 +616,9 @@ CO = os.path.dirname(HERE)
 CENSUS = os.path.join(CO, "census")
 STATE_DIR = os.path.join(CO, "state")
 CURSOR = os.path.join(STATE_DIR, "evolve-cursor.json")
+# 2026-11-26：全库按日扫描的缓存寿命（秒）。一轮泵 30s 上下、并发 2-4 个子进程，
+# 60s 让同批共享一次扫描；批内逐条去重另有 sig["batch_openings"] 兜底。
+_SCAN_TTL = 60.0
 import group_root as _group_root  # D-20261028-04 组根解析律
 # v0.65 (2026-11-12 R2581, T-20261112-08): 开头骨架族配额闸。R2580 实证
 # 「修一个吸引子生一个」——抽象天气族压住后，手在X/我正把X 骨架 17 天单调
@@ -3092,6 +3095,21 @@ def today_ring_openings(day=None, with_grams=False):
     Returns {opening12: count}; with_grams -> ({opening12: count}, {gram: count});
     missing registry -> ({}, {}) (check off, zero drift)."""
     day = day or today()
+    # 2026-11-26：全库 1 万张卡逐卡读，单席实测 1.95s；泵每轮起 2-4 个子进程，
+     # 每个子进程各扫一遍 = 同一批数据被读 2-4 遍。加 60 秒磁盘缓存让同批共享
+    # 一次扫描。放宽的代价可控：批内同开口另有 sig["batch_openings"] 逐条去重，
+    # 而本闸只按「今日累计次数」判滥用，落后 60 秒不会放过一句本该禁的套话。
+    _cache = os.path.join(STATE_DIR, "cache-today-openings.json")
+    try:
+        if time.time() - os.path.getmtime(_cache) < _SCAN_TTL:
+            with open(_cache, encoding="utf-8") as _f:
+                _j = json.load(_f)
+            if _j.get("date") == day and (not with_grams or _j.get("grams_full")):
+                if with_grams:
+                    return (_j.get("counts") or {}), (_j.get("grams") or {})
+                return _j.get("counts") or {}
+    except (OSError, ValueError):
+        pass
     pat = re.compile(r"- " + re.escape(day) + r" 「([^」]{8,})」")
     counts = {}
     grams = {}
@@ -3114,6 +3132,15 @@ def today_ring_openings(day=None, with_grams=False):
                     for g in {body[i:i + TODAY_GRAM_N]
                               for i in range(len(body) - TODAY_GRAM_N + 1)}:
                         grams[g] = grams.get(g, 0) + 1
+    try:
+        _tmp = _cache + ".%d.tmp" % os.getpid()
+        with open(_tmp, "w", encoding="utf-8") as _f:
+            json.dump({"date": day, "ts": time.time(), "grams_full": bool(with_grams),
+                       "counts": counts, "grams": grams if with_grams else {}},
+                      _f, ensure_ascii=False)
+        os.replace(_tmp, _cache)
+    except (OSError, ValueError):
+        pass
     if with_grams:
         return counts, grams
     return counts
@@ -3333,6 +3360,36 @@ def _opening_is_dead(skel, dead):
     return False
 
 
+def _dead_index(dead):
+    """把排除集预索引成 (12 字全串, 8 字前缀) 两张表。
+
+    2026-11-26 实测（cProfile 单席 11.6s）：opening_seed_block 要在 1200 条骨架里
+    挑一条，旧写法对每条骨架都遍历一次排除集（今日已采纳+已拒+全城用滥，量级上千）
+    → 1200×N 次前缀比较，_opening_is_dead 被调 8025 次、独占 2.4s（单席 21%）。
+    索引后是 O(N) 建表 + O(1200) 查询，判据逐字不变。
+    """
+    d12, d8 = set(), set()
+    for d in dead or ():
+        k = re.sub(r"\s+", "", d or "")
+        if not k:
+            continue
+        d12.add(k[:12])
+        if len(k) >= 8:
+            d8.add(k[:8])
+    return d12, d8
+
+
+def _opening_dead_idx(skel, idx):
+    """与 _opening_is_dead 同判据（12 字精确 + 8 字前缀），只是查预索引表。"""
+    k = re.sub(r"\s+", "", skel or "")[:12]
+    if not k:
+        return False
+    d12, d8 = idx
+    if k in d12:
+        return True
+    return len(k) >= 8 and k[:8] in d8
+
+
 def retry_skeleton(sig, attempt, banned=""):
     """拒稿重试时的替用骨架（R3220·仅重试路径调用 -> 零漂移）。
 
@@ -3356,8 +3413,9 @@ def retry_skeleton(sig, attempt, banned=""):
     if _b:
         dead.add(_b)
     _ban = (sig or {}).get("today_ban_families") or set()
+    _idx = _dead_index(dead)
     pool = [s for s in OPENING_SKELETONS
-            if not _opening_is_dead(s, dead)
+            if not _opening_dead_idx(s, _idx)
             and not (_ban and _ring_family_of is not None
                      and _ring_family_of(s) in _ban)]
     if not pool:
@@ -3402,7 +3460,8 @@ def opening_seed_block(cid, sig=None):
         if isinstance(_rb, (list, tuple, set)) and _rb:
             dead |= set(_rb)
     if dead:
-        fresh = [s for s in skels if not _opening_is_dead(s, dead)]
+        _idx = _dead_index(dead)
+        fresh = [s for s in skels if not _opening_dead_idx(s, _idx)]
         if fresh:
             skels = fresh
     # v0.68 R2588: never hand out a skeleton whose own family is banned today.

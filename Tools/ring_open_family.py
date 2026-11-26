@@ -32,12 +32,14 @@ import os
 import random
 import re
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CENSUS = os.path.join(ROOT, "census")
 REGISTRY = os.path.join(CENSUS, "registry")
 
 OPENING_LEN = 12          # 与 evolve_citizen.today_ring_openings 同口径
+_SCAN_TTL = 60.0          # 全库按日扫描的缓存寿命（秒）；见 second_scan 注
 FAMILY_QUOTA = 0.25       # T-20261112-04 验收线：>25% 触发拒稿
 FAMILY_MIN_DENOM = 8      # 当日 <8 环不判（小样本噪声）
 
@@ -333,8 +335,24 @@ def second_scan(day, registry=None):
 
     只取开头 12 字之后的正文，故开头位置命中不计入（与 scan_day 分工不重叠）。
     只读观测：不参与 any ban 判定，失败不影响生产。
+
+    2026-11-26：本函数同样要把 1 万张卡逐卡读一遍（cProfile 单席 2.3s）。泵每轮
+    起 2-4 个子进程各扫一遍 = 同一批数据读 2-4 遍。加 60 秒磁盘缓存让同批共享
+    一次扫描。只对默认 REGISTRY 生效——显式传 registry 的调用（自检/离线统计）
+    一律走真实扫描，避免缓存把自检变成假绿。
     """
     root = registry or REGISTRY
+    use_cache = registry is None
+    _cache = os.path.join(ROOT, "state", "cache-second-scan.json")
+    if use_cache:
+        try:
+            if time.time() - os.path.getmtime(_cache) < _SCAN_TTL:
+                with open(_cache, encoding="utf-8") as _f:
+                    _j = json.load(_f)
+                if _j.get("day") == day:
+                    return int(_j.get("total") or 0), dict(_j.get("hits") or {})
+        except (OSError, ValueError):
+            pass
     pat = _ring_pat(day)
     total = 0
     hits = collections.Counter()
@@ -354,6 +372,15 @@ def second_scan(day, registry=None):
                 total += 1
                 for name in second_attrs_of(body):
                     hits[name] += 1
+    if use_cache:
+        try:
+            _tmp = _cache + ".%d.tmp" % os.getpid()
+            with open(_tmp, "w", encoding="utf-8") as _f:
+                json.dump({"day": day, "ts": time.time(), "total": total,
+                           "hits": dict(hits)}, _f, ensure_ascii=False)
+            os.replace(_tmp, _cache)
+        except (OSError, ValueError):
+            pass
     return total, dict(hits)
 
 

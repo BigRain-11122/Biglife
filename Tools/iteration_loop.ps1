@@ -274,7 +274,7 @@ try {
     if ($__tail -match 'rings exhausted') { $__shards = 3 } else { $__shards = 1 }
     $__rw = Join-Path $Project 'Tools\rewrite_persona.py'
     if (Test-Path $__rw) {
-        # 2026-11-20 18:5x 实锚: with rings exhausted the pump exits after one
+        # 2026-11-20 18:5x : with rings exhausted the pump exits after one
         # empty round (~200s), the task instance ends and its job object KILLS the
         # async shards mid-flight - the GPU then reads 16% and nothing is being
         # generated. So: when the machine has nothing else to do (3 shards), run
