@@ -3134,9 +3134,16 @@ def today_ring_openings(day=None, with_grams=False):
                         grams[g] = grams.get(g, 0) + 1
     try:
         _tmp = _cache + ".%d.tmp" % os.getpid()
+        # 只缓存 count>=TODAY_GRAM_MIN 的 n-gram：全量 grams 今日实测 31 万个键、
+        # 落盘 11MB（写一次 0.3-0.5s，等于把省下的扫描又还回去）。而所有消费方
+        # （city_banned_phrases，_tmin = max(TODAY_GRAM_MIN, len(counts)//50)）阈值
+        # 都 >= TODAY_GRAM_MIN，低频 gram 永远不会被读到，滤掉不改变任何判定。
+        _gkeep = ({g: c for g, c in grams.items() if c >= TODAY_GRAM_MIN}
+                  if with_grams else {})
         with open(_tmp, "w", encoding="utf-8") as _f:
             json.dump({"date": day, "ts": time.time(), "grams_full": bool(with_grams),
-                       "counts": counts, "grams": grams if with_grams else {}},
+                       "grams_min": TODAY_GRAM_MIN,
+                       "counts": counts, "grams": _gkeep},
                       _f, ensure_ascii=False)
         os.replace(_tmp, _cache)
     except (OSError, ValueError):

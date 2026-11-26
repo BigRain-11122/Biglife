@@ -580,7 +580,16 @@ def main():
         # 这里只等在飞的收尾线程落定 + 兜底一次（幂等，多算不坏）。
         for _t in _tail_threads:
             _t.join(timeout=90)
-        _do_tail("window-end")
+        # 2026-11-26 实弹：join(timeout=90) 可能带着仍在跑的那条尾巴返回，此时直接
+        # _do_tail 会撞 .git/index.lock（14:09 实测 commit FAILED，卡面没提交上）。
+        # 兜底尾巴必须走同一把单飞锁；拿不到锁（有条尾巴挂死）就跳过，下一窗再补。
+        if _tail_busy.acquire(timeout=180):
+            try:
+                _do_tail("window-end")
+            finally:
+                _tail_busy.release()
+        else:
+            rl.log("pump window-end tail skipped: previous tail still running")
 
     el = round(time.time() - started, 1)
     payload = {
