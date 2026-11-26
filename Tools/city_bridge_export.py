@@ -1,14 +1,17 @@
 ﻿# -*- coding: utf-8 -*-
-"""city_bridge_export.py — BigLife ⇄ City3D 融合桥（BigLife 侧导出面）。
+"""city_bridge_export.py — BigLife ⇄ 硅基城市 的桥（BigLife 侧导出面）。
 
-设计（2026-11-26 CEO 令「和硅基城市融合」，方案=docs/CITY3D-BRIDGE-PLAN-v1.md）：
-  - City3D 已有 residents-street.json 32 席街面名册（id 固定）。本桥把每个 id 的
-    **今日年轮 1 条 + 观察流传播边 + 目标真实进度**导出到
-    City3D/Assets/StreamingAssets/city-bridge.json，Unity 端只读不写（职权边界
-    注释与 CitySimCore 原文一致：居民生活事实=BigLife 唯一源）。
-  - 判据同源律：年轮/观察/目标全部复用 city-viz.json / echo-feed / goals 的
-    唯一权威实现，本文件不自带第二套解析。
-  - 挂进 pump 收尾面（viz_export 之后），同一触发点零人工。
+正身契约=集团级 `cph4/city-foundation.md`（共用技术底座 v1）：一个字段只有一个
+写入者，本文件是「挂牌席名册 + 年轮摘要 + 外观 + 行为层」的唯一写入者；城市侧
+（FluxVerse/CityWeb）只读、只负责把 place 映射成 3D 坐标。
+
+设计：
+  - 名册=residents-street.json 的 32 席（id 固定；Unity City3D 退役后这份名册是
+    仅存的资产，未被 retire 提交删除）。
+  - 每个 id 导出：今日年轮 1 条 + 观察流传播边 + 目标真实进度 + 外观六 hex
+    + 行为层 place/act/act_label/with（来自 Tools/city_agents.py 的行动闭环）。
+  - 判据同源律：年轮/观察/目标全部复用既有唯一权威实现，本文件不自带第二套解析。
+  - 挂进 pump 收尾面（city_agents 之后、viz_export 同批），零人工触发。
 
 用法：python -X utf8 Tools/city_bridge_export.py [--check]
 """
@@ -132,19 +135,45 @@ def _goal_progress(cid):
     return {"token": g["goal_token"], "done": k, "total": total}
 
 
+def _agents_now(fv_dir):
+    """读 city_agents.py 产出的行动闭环，取最后一拍的位置/动作。
+
+    缺失 -> {} —— 桥数据字节不变（零漂移律：城市侧读不到就不画行为层，
+    绝不拿占位动作冒充"居民在动"）。
+    """
+    p = os.path.join(fv_dir, "agent-loop.json")
+    try:
+        j = json.load(open(p, encoding="utf-8"))
+        tl = j.get("timeline") or []
+        if not tl:
+            return {}, int(j.get("turns") or 0)
+        last = tl[-1].get("agents") or {}
+        return last, int(j.get("turns") or 0)
+    except (OSError, ValueError):
+        return {}, 0
+
+
 def build():
     street = json.load(open(STREET, encoding="utf-8"))
     ids = [s.get("id") for s in street.get("slots", [])]
     rings = _rings_by_cid(ids)
     echoes = _echo_edges()
+    now_place, turns = _agents_now(os.path.dirname(OUT))
     slots = []
     for s in street.get("slots", []):
         cid = s.get("id")
+        a = now_place.get(cid) or {}
         slots.append({
             "slot": s.get("slot"), "id": cid, "name": s.get("name"),
             "district": s.get("district"), "profession": s.get("profession"),
             "ring": rings.get(cid, "")[:160],
             "goal": _goal_progress(cid),
+            # 2026-11-26：行为层（位置/动作/同伴）来自 city_agents.py 的行动闭环。
+            # 城市侧只负责把 place 映射成 3D 坐标——语义在 BigLife，几何在 CityWeb。
+            "place": a.get("place") or "",
+            "act": a.get("act") or "",
+            "act_label": a.get("label") or "",
+            "with": a.get("with") or "",
             # 2026-11-26 CEO「居民形象加入 three.js 生成，每个人都要有自己的特征」：
             # 外形特征**全部来自卡面契约**（街面名册的六 hex 换装位 + 性别/年龄/
             # 发型/瞳型），three.js 侧只按数据搭几何体，不做随机脸——随机脸等于
