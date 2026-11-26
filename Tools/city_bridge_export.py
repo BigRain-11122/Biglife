@@ -145,6 +145,16 @@ def build():
             "district": s.get("district"), "profession": s.get("profession"),
             "ring": rings.get(cid, "")[:160],
             "goal": _goal_progress(cid),
+            # 2026-11-26 CEO「居民形象加入 three.js 生成，每个人都要有自己的特征」：
+            # 外形特征**全部来自卡面契约**（街面名册的六 hex 换装位 + 性别/年龄/
+            # 发型/瞳型），three.js 侧只按数据搭几何体，不做随机脸——随机脸等于
+            # 没有特征（看一眼认不出是谁）。
+            "gender": s.get("gender"), "age": s.get("age"),
+            "hair_part": s.get("hairPart"), "eye_part": s.get("eyePart"),
+            "skin_c": s.get("skinC"), "hair_c": s.get("hairC"),
+            "cloth_c": s.get("clothC"), "pant_c": s.get("pantC"),
+            "badge_c": s.get("badgeC"), "eye_c": s.get("eyeC"),
+            "faction": s.get("faction"), "axis": s.get("axis"),
         })
     payload = {
         "protocol": "biglife-city-bridge/0.1",

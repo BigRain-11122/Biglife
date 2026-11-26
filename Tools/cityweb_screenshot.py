@@ -40,7 +40,7 @@ def main():
     print("errors:", errs[:5] if errs else "none")
     probe = info.get("probe") or {}
     ok = (info["live"] and info["residents"] == 32
-          and probe.get("pillars") == 32 and probe.get("arcs", 0) > 0
+          and probe.get("figures") == 32 and probe.get("arcs", 0) > 0
           and not errs)
     print("VERDICT:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
