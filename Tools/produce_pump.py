@@ -510,6 +510,15 @@ def main():
             rl.log("pump export today-rings rc=%d" % er.returncode)
         except Exception as exc:  # noqa: BLE001
             rl.log("pump export failed: %s" % exc)
+        # 2026-11-26 CEO 令「Three.js 硅基城市」数据闭环：today-rings 出来后立刻
+        # 重建 city-viz.json（街区/居民点/观察飞线）。同一触发点、单一事实源，
+        # 可视化端 60s 轮询同文件——没有任何手改环节。失败只留痕不拦线。
+        try:
+            vr = rl._run([PY, "-X", "utf8", os.path.join(HERE, "viz_export.py")],
+                         timeout=300)
+            rl.log("pump viz_export rc=%d" % vr.returncode)
+        except Exception as exc:  # noqa: BLE001 - 可视化面失败不阻断产线
+            rl.log("pump viz_export failed: %s" % exc)
 
     el = round(time.time() - started, 1)
     payload = {
