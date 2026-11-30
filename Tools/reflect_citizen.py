@@ -30,6 +30,13 @@ OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("BIGLIFE_MODEL", "")
 MAXLEN = 40
 COOLDOWN_DAYS = 30
+# T-20261115-01: the leg hung with zero output because detect_model() picked the
+# LARGEST qwen on the box (qwen3.5:27b, 17.5GB -> CPU offload), so every call ate
+# the 120s timeout x3 attempts x N citizens while printing nothing. Evolution
+# leg solved this with a whitelist (T-20261024-02); mirror it here and make the
+# timeout env-tunable so a slow seat fails fast instead of bleeding a whole round.
+MODEL_WHITELIST = ("qwen3:4b-instruct", "qwen2.5:7b")
+TIMEOUT = int(os.environ.get("BIGLIFE_REFLECT_TIMEOUT", "90"))
 GATE_CELESTIAL = re.compile(r"\u6708\u4eae|\u6708\u8272|\u6708\u5149|\u6708\u5706|\u661f\u7a7a|\u7e41\u661f|\u661f\u5149")
 GATE_AUTHORITY = re.compile(r"\u96c6\u56e2\u4efb\u52a1|\u66ff\u96c6\u56e2|\u6267\u884c\u96c6\u56e2")
 
@@ -54,6 +61,31 @@ def existing():
                 out.setdefault(r["id"], []).append(r)
     return out
 
+def pick_ids(n):
+    """First n citizens with >=2 rings, outside 30d cooldown, honored seats excluded."""
+    today = datetime.date.today().isoformat()
+    hist = existing()
+    picked = []
+    with open(LIGHT, encoding="utf-8") as f:
+        for ln in f:
+            ln = ln.strip()
+            if not ln:
+                continue
+            r = json.loads(ln)
+            cid = r.get("id", "")
+            if not cid or cid in ("C-00001", "C-00002", "C-00003"):
+                continue
+            if not r.get("recent_ring"):
+                continue
+            if any((datetime.date.fromisoformat(today) - datetime.date.fromisoformat(h["date"])).days < COOLDOWN_DAYS
+                   for h in hist.get(cid, []) if h.get("date")):
+                continue
+            picked.append(cid)
+            if len(picked) >= n:
+                break
+    return picked
+
+
 def gate(text, fed_text):
     if not text or len(text) < 6 or len(text) > MAXLEN:
         return "G1-length"
@@ -77,21 +109,43 @@ def build_prompt(row, rings):
             f"\u4ece\u8fd9\u4e9b\u8bb0\u5fc6\u91cc\u603b\u7ed3\u51fa\u4e00\u53e5\u5c5e\u4e8e\u4f60\u81ea\u5df1\u7684\u3001\u6bd4\u5355\u6761\u8bb0\u5fc6\u66f4\u9ad8\u4e00\u5c42\u7684\u4eba\u751f\u611f\u609f\uff08\u4e0d\u8d85\u8fc7 {MAXLEN} \u5b57\uff0c"
             f"\u53ea\u80fd\u57fa\u4e8e\u4e0a\u9762\u7684\u8bb0\u5fc6\uff0c\u7981\u63d0\u4efb\u4f55\u8bb0\u5fc6\u4e2d\u6ca1\u6709\u7684\u4e8b\u5b9e\uff0c\u53ea\u8f93\u51fa\u611f\u609f\u672c\u8eab\uff09\u3002")
 
+_MODEL_CACHE = None
+
 def detect_model():
+    """Whitelisted small seat first (policy parity with evolve_citizen seat()).
+
+    T-20261115-01: previous version returned max(size) = qwen3.5:27b. On this box
+    that model does not fit in VRAM, so generation ran at CPU speed and every
+    batch produced nothing but timeouts. A reflection is a <=40-char synthesis
+    of the citizen's own rings; a 4B instruct seat is sufficient and keeps the
+    leg inside one round's budget.
+    """
+    global _MODEL_CACHE
     if MODEL:
         return MODEL
+    if _MODEL_CACHE:
+        return _MODEL_CACHE
     try:
         with urllib.request.urlopen(OLLAMA.rstrip("/") + "/api/tags",
                                     timeout=15) as r:
             models = json.loads(r.read().decode("utf-8")).get("models", [])
-        qwens = [m for m in models if (m.get("name") or "").startswith("qwen")]
-        if qwens:
-            return max(qwens, key=lambda m: m.get("size", 0)).get("name")
+        names = [m.get("name") or "" for m in models]
+        for want in MODEL_WHITELIST:
+            if want in names:
+                _MODEL_CACHE = want
+                return want
+        # no whitelisted seat: prefer SMALLEST qwen (fits VRAM) over largest
+        sized = sorted((m for m in models if (m.get("name") or "").startswith("qwen")),
+                       key=lambda m: m.get("size", 0))
+        if sized:
+            _MODEL_CACHE = sized[0].get("name")
+            return _MODEL_CACHE
         if models:
-            return models[0].get("name")
+            _MODEL_CACHE = models[0].get("name")
+            return _MODEL_CACHE
     except Exception:
         pass
-    return "qwen3.8:27b"  # last resort: current in-service lane name
+    return "qwen3:4b-instruct"  # last resort: the in-service small lane
 
 def llm(prompt):
     req = urllib.request.Request(
@@ -104,7 +158,7 @@ def llm(prompt):
                          "think": False,
                          "options": {"temperature": 0.7, "num_predict": 80}}).encode("utf-8"),
         headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
         return json.loads(resp.read().decode("utf-8")).get("response", "")
 
 def reflect(cid, force=False, today=None):
@@ -193,14 +247,61 @@ def main():
         print("yield-window: workday 09:00-19:00 CEO lane-priority - reflect deferred "
               "to 19:00-09:00/weekend (D-20261020-02)")
         sys.exit(0)
-    ids = [x.strip() for x in (a.batch.split(",") if a.batch else [a.id]) if x.strip()]
+    # R2809 (T-20261113-05 配套·缺陷出生地拦截): 规程写「每晚至多 1 次」，但靠规程自觉
+    # 已两次失效——R2806 自记当日跑了 2 次，R2809 在已读到该教训后仍第三次开跑（轮初
+    # 不查当日既跑记录）。日间窗闸能挡白天，挡不住夜窗连跑。此处按台账实测拦截：
+    # 当日 reflections.jsonl 已有 date==today 的行即视为本夜额已用，整体 yield；
+    # --force 保人工追批逃生口。
+    if not a.force:
+        _td = _n.date().isoformat()
+        _n_today = 0
+        try:
+            with open(OUT, encoding="utf-8") as _f:
+                for _ln in _f:
+                    _ln = _ln.strip()
+                    if not _ln:
+                        continue
+                    # 台账行用紧凑分隔符（"date":"..."），字符串比对会漏；按 JSON 判。
+                    try:
+                        if json.loads(_ln).get("date") == _td:
+                            _n_today += 1
+                    except (ValueError, AttributeError):
+                        continue
+        except FileNotFoundError:
+            pass
+        if _n_today:
+            print("daily-cap: %d reflection(s) already written today (%s) - at most one "
+                  "pass per night (T-20261113-05); use --force to append anyway"
+                  % (_n_today, _td))
+            sys.exit(0)
+    raw = a.batch.strip() if a.batch else a.id
+    if raw.isdigit():
+        # R1934: numeric --batch means "auto-pick N eligible citizens" (parity
+        # with evolve_citizen --batch). Before this, "2" was parsed as citizen
+        # id C-...2, so every call reported "no citizen" and reflections starved.
+        ids = pick_ids(int(raw))
+        if not ids:
+            print("0 SKIP: no eligible citizen (need >=2 rings + 30d cooldown clear)")
+            return
+    else:
+        ids = [x.strip() for x in raw.split(",") if x.strip()]
+    # T-20261115-01: a silent batch is indistinguishable from a hung one, so the
+    # seat and the candidate list are printed up front, and every line is flushed
+    # as it happens (piped/background runs previously buffered everything).
+    print("reflect: seat=%s candidates=%d (%s) timeout=%ds"
+          % (detect_model(), len(ids), ",".join(ids) or "-", TIMEOUT), flush=True)
+    wrote = skipped = 0
     for cid in ids:
         rec, hits = reflect(cid, force=a.force)
         if rec.get("error"):
-            print("%s SKIP: %s" % (cid, rec["error"]))
+            skipped += 1
+            print("%s SKIP: %s" % (cid, rec["error"]), flush=True)
         else:
+            wrote += 1
             print("%s %s: %s%s" % (cid, rec["name"], rec["insight"],
-                                   (" [gates: %s]" % ",".join(hits)) if hits else ""))
+                                   (" [gates: %s]" % ",".join(hits)) if hits else ""),
+                  flush=True)
+    print("done: written=%d skipped=%d total=%d" % (wrote, skipped, len(ids)), flush=True)
 
 if __name__ == "__main__":
     main()

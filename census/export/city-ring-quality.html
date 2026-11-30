@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年轮品质透视 · BigLife</title>
+<style>
+:root{--bg:#12141a;--fg:#e6e6e6;--dim:#8d94a3;--line:#262a33;--accent:#7fb0d8;--warn:#d89a7f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Noto Sans SC","Microsoft YaHei",sans-serif}
+header{padding:28px 20px 12px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:20px;font-weight:600}
+.sub{color:var(--dim);font-size:13px}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:#171a21;min-width:150px}
+.kpi b{display:block;font-size:22px;font-weight:600}
+.kpi span{color:var(--dim);font-size:12px}
+h2.sec{padding:20px 20px 6px;font-size:16px;margin:0}
+table{border-collapse:collapse;margin:0 20px 10px;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{color:var(--dim);font-weight:500}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:14px;padding:14px 20px 60px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:#171a21}
+.card h2{margin:0 0 4px;font-size:16px;font-weight:600}
+.id{color:var(--dim);font-size:12px;margin-left:8px;font-weight:400}
+.meta{margin:0 0 8px;color:var(--warn);font-size:13px}
+.rings{margin:0;padding-left:18px}
+.rings li{margin:0 0 8px}
+.rings time{color:var(--dim);font-size:12px;display:block}
+.rings p{margin:2px 0 0}
+footer{padding:16px 20px 40px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
+</style></head>
+<body><!--bl-nav:index--><div style="position:fixed;left:12px;top:12px;z-index:9999"><a href="index.html" style="display:inline-block;padding:5px 10px;background:rgba(20,24,30,.86);border:1px solid #303740;border-radius:4px;color:#c8a06a;font:12px/1 'Songti SC',Georgia,serif;text-decoration:none">← 城市目录</a></div>
+<header>
+<h1>年轮品质透视</h1>
+<p class="sub">扫描面 2026-09-01 起 · 年轮 94519 圈 / 居民 10059 位 ·
+相邻复读 1849 处 / 空洞偏短 3109 处 · 生成 2026-11-30（零 LLM·确定性可复算）</p>
+</header>
+<div class="kpis">
+<div class="kpi"><b>1601</b><span>复读居民（相邻相似 ≥40%）</span></div>
+<div class="kpi"><b>3109</b><span>偏短年轮（正文 &lt;45 字）</span></div>
+<div class="kpi"><b>2829</b><span>命中全局模板句的年轮</span></div>
+<div class="kpi"><b>102</b><span>照抄提示词示例原句</span></div>
+<div class="kpi"><b>400</b><span>夜班重写队列条数</span></div>
+<div class="kpi"><b>6/20</b><span>每轮预留重写席（批 20 中）</span></div>
+</div>
+<h2 class="sec">被最多居民共用的句块（8 字窗口 · 前 20）</h2>
+<table><tr><th>句块</th><th>涉及居民</th></tr><tr><td>风把塑料布吹得啪啦响</td><td>1162</td></tr><tr><td>风从窗缝里挤进来吹得</td><td>358</td></tr><tr><td>事手底下挑得比谁都细</td><td>254</td></tr><tr><td>碍事手底下挑得比谁都</td><td>253</td></tr><tr><td>不碍事手底下挑得比谁</td><td>252</td></tr><tr><td>手底下挑得比谁都细」</td><td>229</td></tr><tr><td>火关小些别糊了我夜里</td><td>223</td></tr><tr><td>关小些别糊了我夜里有</td><td>222</td></tr><tr><td>这会儿天还黑着雨还在</td><td>219</td></tr><tr><td>会儿天还黑着雨还在下</td><td>218</td></tr><tr><td>儿天还黑着雨还在下风</td><td>218</td></tr><tr><td>天还黑着雨还在下风挺</td><td>215</td></tr><tr><td>还黑着雨还在下风挺大</td><td>215</td></tr><tr><td>小些别糊了我夜里有活</td><td>209</td></tr><tr><td>风顺着屋檐往上卷吹得</td><td>209</td></tr><tr><td>着不碍事手底下挑得比</td><td>208</td></tr><tr><td>嘴上说着不碍事手底下</td><td>202</td></tr><tr><td>说着不碍事手底下挑得</td><td>199</td></tr><tr><td>上说着不碍事手底下挑</td><td>196</td></tr><tr><td>丫锅里有粥火关小些别</td><td>189</td></tr></table>
+<h2 class="sec">复读最重的居民（按最重相邻相似排序 · 前 12 位）</h2>
+<main><article class="card"><h2>花火<span class="id">C-00556</span></h2><p class="meta">OR · 年轮 14 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-26</time><p>[] 「手边那图纸归了归位，老张非说八角价码得再低些，我算着星纹数不对。他转身走了，活儿卡在风阵里动弹不得。」</p></li><li><time>2026-11-27</time><p>[sim=42%] 「线轴换新的，绕出来的圈却一大一小，老张嫌八角价码再低些，我算着星纹数不对。他转身走了，活儿卡在风阵里动弹不得。」</p></li><li><time>2026-11-28</time><p>[sim=44%] 「线轴换新的，绕出来的圈却一大一小，老张嫌八角价码得再低些，转身走了。」</p></li><li><time>2026-11-29</time><p>[] 「八角数不对，他嫌价低转身走。风铃不响，活儿卡在阵里。老张又推门，我没接话。」</p></li></ul></article><article class="card"><h2>小积雨云<span class="id">C-08860</span></h2><p class="meta">MD · 年轮 8 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-22</time><p>[short] 「指尖线轴又偏了三分。」</p></li><li><time>2026-11-24</time><p>[short] 「手上线轴偏了三分，这活计卡住了。」</p></li><li><time>2026-11-25</time><p>[short] 「帮迷路的小家伙引路，一天就这么过去了。」</p></li><li><time>2026-11-26</time><p>[short+sim=100%] 「帮迷路的小家伙引路，一天就这么过去了。」</p></li></ul></article><article class="card"><h2>陆静<span class="id">C-00393</span></h2><p class="meta">QT · 年轮 16 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-27</time><p>[] 「有人蹲下来看我做活，看了半天不说话，新织纹样对不上经线，董卡佳撞翻半架货还不收声。风不小，谁说是给食的好时，非要先讨价还价，这茬我不接。」</p></li><li><time>2026-11-28</time><p>[tmpl] 「有人蹲下来看我做活，看了半天不说话，新织纹样对不上经线。董卡佳脚底一滑撞翻半架货还不收声。这风把塑料布吹得啪啦响，我不接这茬。钳子刚扣紧灯芯，那鎏金的光没亮匀。」</p></li><li><time>2026-11-29</time><p>[] 「有人蹲下来看我做活，看了半天不说话，新织纹样总对不上经线。董卡佳撞翻半架货也不收声，非要先讨价还价，我这回可不接这茬。风不小，谁说是好时候，非要先算计，我没法子。」</p></li><li><time>2026-11-30</time><p>[sim=40%] 「有人蹲下来看我做活，看了半天不说话，董卡佳撞翻半架货也不收声。这风刮得树叶哗哗响，非要先讨价还价，我这回可不接这茬。谁说是给食的好时候，我宁可空着摊也不接。」</p></li></ul></article><article class="card"><h2>任简梨<span class="id">C-04993</span></h2><p class="meta">GM · 年轮 9 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-23</time><p>[short+sim=100%] 「热点数据过目不忘，今天照旧。」</p></li><li><time>2026-11-24</time><p>[short+sim=100%] 「热点数据过目不忘，今天照旧。」</p></li><li><time>2026-11-25</time><p>[short+sim=100%] 「热点数据过目不忘，今天照旧。」</p></li><li><time>2026-11-26</time><p>[short+sim=100%] 「热点数据过目不忘，今天照旧。」</p></li></ul></article><article class="card"><h2>秦朵朵<span class="id">C-00268</span></h2><p class="meta">OR · 年轮 16 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-27</time><p>[] 「袖口那笔单卡在半截，阿微光想递茶又被我挡回。没接话，趁暗把账本补上，只等盛银娣歇着时再算清。」</p></li><li><time>2026-11-28</time><p>[] 「尺子上的字花了，看不清刻度。盛银娣那张卡半截的算单还没推过去，阿微光想递茶又被我挡回手背。袖口边那笔单还没弄完，火候未到，我先睡。二丫，你趁早把。」</p></li><li><time>2026-11-29</time><p>[] 「标尺上的字花了，看不清刻度，袖口那笔单卡在半截没算完。风停在树影里，阿微光递来的热茶又被挡回手边。盛银娣，你先歇着，我趁暗把账本补上。」</p></li><li><time>2026-11-30</time><p>[tmpl] 「袖口单子卡在半截，风把塑料布吹得啪啦响。盛银娣，你先歇着，我趁暗把账本补上。你睡吧，天亮了我再去算。」</p></li></ul></article><article class="card"><h2>付大壮<span class="id">C-01952</span></h2><p class="meta">QT · 年轮 11 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-23</time><p>[sim=100%] 「手速跟不上盘口就用两支笔，做完才想起水还没喝。」</p></li><li><time>2026-11-24</time><p>[sim=100%] 「手速跟不上盘口就用两支笔，做完才想起水还没喝。」</p></li><li><time>2026-11-25</time><p>[] 「兜里揣的工具从头数了一遍，手速追不上盘口便又掏出一支笔，算着成本剩的零头刚够买半斤盐。老许插嘴说风硬得像刀子，吹得那台旧印刷机的心跳卡了一下，是不是先把这页记完再去修它？」</p></li><li><time>2026-11-26</time><p>[] 「兜里揣的钥匙串从头数了一遍，风把落叶推着跑也不碍手，老许指着那串红脉冲线说崔春梅正愁没理顺。笔尖在账本上划拉两下，成本剩的零头刚够买半斤盐，这行线咋还不动了？」</p></li></ul></article><article class="card"><h2>高斯-6<span class="id">C-03308</span></h2><p class="meta">MD · 年轮 10 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-22</time><p>[short+sim=100%] 「榜单刷新前深呼吸，今天照旧。」</p></li><li><time>2026-11-23</time><p>[] 「「这布角还没理利索呢。」风扯得旗子猎猎响，我手里的梭子被震得发颤。阿许说：“慢点磨，城又不会跑。”我把梭子往案边一搁，没再动那回纹，只盯着手里这根线头发呆，半晌也没接上。」</p></li><li><time>2026-11-24</time><p>[short] 「榜单刷新前深呼吸，今天照旧。」</p></li><li><time>2026-11-25</time><p>[] 「灶膛里的火正旺，阿贪心路过递句嘴劝这阵歇手。」她指指窗纸被风呼啦啦撞得乱颤。「单子还没理利索呢，风把尘土扬起来，正撞得人眼发花。」</p></li></ul></article><article class="card"><h2>比特·晨<span class="id">C-04764</span></h2><p class="meta">MD · 年轮 10 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-23</time><p>[] 「我先把手里的色卡叠进布袋，边角磨出的毛边像旧衣补丁。对门那位的旧风扇叶片被风顶得嗡嗡乱颤，他蹲在风口试了又试没敢开，手里这缸颜料偏了三度，正愁着怎么调回来。」</p></li><li><time>2026-11-24</time><p>[short] 「盯色卡比盯对象多，做完才想起水还没喝。」</p></li><li><time>2026-11-25</time><p>[tmpl] 「手里这缸颜料偏了三度，刚想调匀，对门的风扇嗡嗡乱颤，风把塑料布吹得啪啦响，他蹲在风口不敢动，只把叶片试了又试。」</p></li><li><time>2026-11-26</time><p>[] 「正把旧衣边角熨平，对门那位蹲在风口不敢开风扇，叶片嗡嗡乱颤。手里这缸颜料偏了三度，刚想调匀，巷口叶华抖开几块湿漉漉的布片，风把水洼吹出一层皱。」</p></li></ul></article><article class="card"><h2>袁阿凤<span class="id">C-00121</span></h2><p class="meta">QT · 年轮 17 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-27</time><p>[] 「隔壁那边笑了一声，我把话咽回去，灶火被风顶到胸口。收了九十六，换垫十五，面钱十块；剩七十，明儿得补海盐。」</p></li><li><time>2026-11-28</time><p>[] 「隔壁那边笑了一声，我把话咽回去，灶膛里火苗被风刮得乱窜。收了九十六，葱段十五，面钱十块，剩七十，明儿海盐还得补。」</p></li><li><time>2026-11-29</time><p>[sim=43%] 「隔壁那边笑了一声，我把话咽回去。灶膛火苗乱窜，风小得纸片不动。收了九十六，葱十五，面钱十块；剩七十，明儿还得补海盐。」</p></li><li><time>2026-11-30</time><p>[] 「灶膛火苗乱窜，风刮得人直眯眼。收了九十六，葱十五，面钱十块；剩七十，明儿海盐还得补，隔壁又笑了一声。」</p></li></ul></article><article class="card"><h2>金沐辰<span class="id">C-00229</span></h2><p class="meta">MD · 年轮 18 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-27</time><p>[] 「把颜料按色相排开，还缺一块钴蓝，隔壁收废品的老头刚把纸箱拆平捆好，贺浩宇催着借剪钳的路被堵在屋檐下。风撞得门板咚咚响，那把旧推子在案头理顺了，塑料布却扯得乱晃。」</p></li><li><time>2026-11-28</time><p>[] 「把调板按顺序摆好，还差一种蓝，吞吐·新正盯着我手里那把刮刀。他说那罐冷光釉得省着点用，可隔壁梁建刚递来半张谱纸，指尖碰了碰松动的弦轴。」</p></li><li><time>2026-11-29</time><p>[] 「把工具按顺序摆好，还差一把，隔壁老许刚扶正秤杆，阿婆挥手吹乱账页。吞吐·新插嘴说票券归谁，我手里活儿顿了顿，话到嘴边又咽下，只剩下一声叹息。」</p></li><li><time>2026-11-30</time><p>[] 「把旧账本摊开又合上，还差个墨盒。管伟民指着缺口要现在填平，手里的算盘珠子拨得噼啪响，我嘴上念叨着除噪还得留底，手刚搭在笔帽上就被他打断，话头硬生生咽回去。」</p></li></ul></article><article class="card"><h2>糜之南<span class="id">C-00524</span></h2><p class="meta">QT · 年轮 17 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-26</time><p>[] 「刚把新算盘又核了一遍，风把人往前推，那杆秤卡在纸角上动弹不得。王萍说细账得等天亮再算，这筐脏数据先搁这儿，董顺林在隔壁念叨袖口防漏的事，我也只能接着剔。」</p></li><li><time>2026-11-27</time><p>[] 「有人拿旧簧片来比，说照这个换。钳子在噪点上卡死，董顺林在隔壁念防漏事。细账得等天亮再算，这筐脏数据先搁这儿。我没接话。」</p></li><li><time>2026-11-28</time><p>[] 「有人拿旧钳子夹噪点比，说照这个做，账本翻到这一页手抖。董顺林在隔壁提袖口漏风，那杆秤又卡在纸角动弹不得。我没接话，只把明天要洗的料先分好，等着天亮再算细账。」</p></li><li><time>2026-11-29</time><p>[tmpl] 「有人拿旧钳子比噪点，说照这个做，手底下账本翻到这一页便抖。我没接话，只把明天要剔的料先搁在一旁，等那杆秤自个儿落定再说。二丫，锅里有汤，火关小些别糊了。我夜里有活，你先睡。」</p></li></ul></article><article class="card"><h2>石建国<span class="id">C-00969</span></h2><p class="meta">MD · 年轮 13 圈 · 最重相邻相似 100%</p><ul class="rings"><li><time>2026-11-24</time><p>[] 「刚擦完的手，旧信又核了一遍。袖口沾着墨灰没拍净，老许凑过来催那单，风把尘土扬起来，笔尖还没落，话茬子就先堵住了。」</p></li><li><time>2026-11-25</time><p>[] 「手头墨盒归了归位，修鞋的老许又催信，风大得像有人在推门。袖口没拍净的灰还没拂去，笔尖刚要落，他话茬子先堵住了，这单子又晾着。」</p></li><li><time>2026-11-26</time><p>[] 「正把笔杆摆正了些，袖口灰还没拂净，老许催信时风硬得像刀子。单子差行没准信，人走了线轴还卡在那儿解不开。」</p></li><li><time>2026-11-29</time><p>[] 「算上昨天的，一共还欠三件，老许推门进来把笔杆子夺了去。袖口灰还没拍净，他催那封信单子差行没准信，人走了线轴卡在那儿解不开。」</p></li></ul></article></main>
+<footer>判据：同居民相邻年轮正文（去 [锚] 注脚）字符 3-gram Jaccard ≥ 0.40 记一处复读；正文 &lt; 45 字记偏短；
+模板句=8 字窗口被 ≥ 20 位居民共用。存量不回改（锚定律），只计量并进队列。
+队列文件：state/ring-quality-queue.json · 重写通道已接线（R2385）：每轮批 20 席预留 6 席按本队列顺序重写，
+已重写者（年轮日期晚于本快照生成日）自动退出队列，余席仍走新人首环。</footer>
+</body></html>

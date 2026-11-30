@@ -13,11 +13,36 @@ import argparse, datetime, glob, json, os, re, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 CO = os.path.dirname(HERE)
 LIGHT = os.path.join(CO, "census", "export", "citizens-light.jsonl")
-ROOT = os.path.abspath(os.path.join(CO, "..", ".."))
+import group_root as _group_root  # D-20261028-04 组根解析律
+ROOT = _group_root.resolve()  # D-20261028-04: git rev-parse 认活树，禁 ..\.. 盲跳
 FV_WORLD = os.environ.get("FV_WORLD", os.path.join(ROOT, "gaming", "FluxVerse", "world"))
 OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("BIGLIFE_MODEL", "qwen3.6-35b")
 LLM_URL = os.environ.get("BIGLIFE_LLM_URL", "http://127.0.0.1:8090/v1/chat/completions")
+
+
+def ollama_model():
+    """Local seat name for the /api/generate fallback.
+
+    R2285: the fallback reused MODEL (the :8090 lane name qwen3.6-35b), which
+    does not exist in Ollama, so every spotlight run while the 35B lane was down
+    died with HTTP 404 and reported "LLM unavail" (seen on C-08360). Probe the
+    installed tags the same way evolve_citizen._ollama_model does.
+    """
+    env = os.environ.get("BIGLIFE_OLLAMA_MODEL")
+    if env:
+        return env
+    try:
+        with urllib.request.urlopen(OLLAMA.rstrip("/") + "/api/tags", timeout=3) as r:
+            names = [m.get("name", "") for m in
+                     (json.loads(r.read().decode("utf-8")).get("models") or [])]
+    except Exception:
+        return None
+    for want in ("qwen3:4b-instruct", "qwen2.5:7b"):
+        if want in names:
+            return want
+    return names[0] if names else None
+
 
 sys.path.insert(0, HERE)
 from make_digests import find_card
@@ -80,9 +105,10 @@ def llm(prompt, temperature):
             return ((j.get("choices") or [{}])[0].get("message") or {}
                     ).get("content", "").strip()
     except Exception:
+        local = ollama_model() or MODEL
         req = urllib.request.Request(
             OLLAMA.rstrip("/") + "/api/generate",
-            data=json.dumps({"model": MODEL, "prompt": prompt, "stream": False,
+            data=json.dumps({"model": local, "prompt": prompt, "stream": False,
                              "options": {"temperature": temperature, "num_predict": 80}}).encode("utf-8"),
             headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=90) as resp:
@@ -126,6 +152,12 @@ def main():
               f"你的身份摘要：{dig}。\n{mem}"
               f"当前真实城市情况——北京时间 {sig['now']}，上海实况 {sig['weather'] or '（暂缺）'}。\n"
               f"最近真实城市事件（你只能提及这些真实事件或你自己的日常，禁编造任何未列出的事实，禁声称执行集团任务）：\n{ev}\n{ask}"
+              f"\n【硬约束·违者视为废稿，必须重写】\n"
+              f"1. 邻人、动物、店家、街景等实体只有在上文出现过才可提及；上文没写的一律不许发明"
+              f"（例：上文没有猫，就绝不能提猫）。\n"
+              f"2. 天气与时段必须沿用上文实况或你记忆中的原说法，不得改写成相反或夸张的说法"
+              f"（例：原文「风刮得紧」不可写成「风都懒得吹了」）。\n"
+              f"3. 如果没有足够事实支撑这句话，就只回答「今日不想说话」，不要硬凑。\n"
               f"用你的口吻说一句符合你性格的话（不超过 {eff_max} 字），只输出这句话本身。")
     line = ""
     for attempt in range(3):

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城市产线实况 · BigLife</title>
+<style>
+:root{--bg:#0f1114;--fg:#e8e6e1;--dim:#8b8f96;--line:#232830;--acc:#c8a06a;--warn:#c96a5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.75 "Songti SC",Georgia,"Noto Serif SC",serif}
+header{padding:28px 22px 14px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:.06em;font-weight:600}
+.sub{color:var(--dim);font-size:13px}
+main{padding:18px 22px 70px;max-width:1080px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:#14181e;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:5px;padding:12px 14px}
+.kpi b{display:block;font-size:22px;font-weight:600;letter-spacing:.02em}
+.kpi span{color:var(--dim);font-size:12px}
+.kpi.bad{border-left-color:var(--warn)}
+h2{font-size:16px;margin:26px 0 10px;font-weight:600;color:#e6e3dc}
+h2 em{font-style:normal;color:var(--dim);font-size:12px;font-weight:400;margin-left:8px}
+table{width:100%;border-collapse:collapse;background:#14181e;border:1px solid var(--line);border-radius:5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+th{color:var(--dim);font-weight:500;background:#12161b}
+tr:last-child td{border-bottom:0}
+td.t{font:12px/1.6 ui-monospace,monospace;color:#7f8690;white-space:nowrap}
+td.h{font:12px/1.6 ui-monospace,monospace;color:var(--acc);white-space:nowrap}
+td.n{font:12px/1.6 ui-monospace,monospace;color:#a9a59d;white-space:nowrap}
+a{color:#cbb38a;text-decoration:none}
+a:hover{text-decoration:underline}
+ul{margin:0;padding-left:20px}
+li{font-size:13px;color:#b9b6ae;margin:4px 0}
+.note{color:var(--dim);font-size:12px;margin-top:10px}
+footer{padding:18px 22px;color:#6a7078;font-size:12px;border-top:1px solid var(--line)}
+</style></head><body><!--bl-nav:index--><div style="position:fixed;left:12px;top:12px;z-index:9999"><a href="index.html" style="display:inline-block;padding:5px 10px;background:rgba(20,24,30,.86);border:1px solid #303740;border-radius:4px;color:#c8a06a;font:12px/1 'Songti SC',Georgia,serif;text-decoration:none">← 产物目录</a></div>
+<header><h1>城市产线实况</h1>
+<div class="sub">本页由 Tools/build_city_ops.py 确定性生成（零 LLM）· 生成于 2026-11-30 10:13 · 数据全部取自本仓盘上与 git</div></header>
+<main>
+<div class="kpis">
+<div class="kpi"><b>13 分钟前</b><span>最近一次轮次心跳</span></div>
+<div class="kpi"><b>11-30 02:09</b><span>最近提交时间</span></div>
+<div class="kpi bad"><b>15</b><span>日更闸未过面（round_daily 2026-11-30 02:15:11）</span></div>
+<div class="kpi"><b>0</b><span>无时间戳状态行（被丢弃，需修）</span></div>
+<div class="kpi"><b>10115</b><span>居民（轻量册）</span></div>
+<div class="kpi bad"><b>400</b><span>年轮待修队列（cap 400）</span></div>
+<div class="kpi"><b>0/644</b><span>近 24h 排产闸让路次数（探针数分母）</span></div>
+</div>
+
+<h2>最近轮次心跳<em>state/heartbeat.txt 尾 10 条 · 最后一条：os-loop: pump done · 无时间戳状态行 <b>0</b> 条（有时间戳才会进本表）</em></h2>
+<table><thead><tr><th>时间</th><th>记录</th></tr></thead><tbody>
+<tr><td class="t">11-30 10:00:29</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 09:50:27</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 09:40:25</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 09:30:27</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 09:20:08</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 09:10:33</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 09:00:23</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 08:50:25</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 08:40:32</td><td>os-loop: pump done</td></tr>
+<tr><td class="t">11-30 08:30:21</td><td>os-loop: pump done</td></tr>
+</tbody></table>
+
+<h2>最近产物提交<em>git log 尾 12 条</em></h2>
+<table><thead><tr><th>时间</th><th>commit</th><th>说明</th></tr></thead><tbody>
+<tr><td class="t">11-30 02:09</td><td class="h">e404a4723c</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00166, C-00167, C-00169, C-00170, C-00171, C-00172, C-00174</td></tr>
+<tr><td class="t">11-30 02:05</td><td class="h">f0afec4b3a</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00164</td></tr>
+<tr><td class="t">11-30 02:03</td><td class="h">6a767c872e</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00034, C-00159, C-00160, C-00161, C-00162, C-00163, C-00165</td></tr>
+<tr><td class="t">11-30 01:55</td><td class="h">f8a4b6c130</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00153</td></tr>
+<tr><td class="t">11-30 01:55</td><td class="h">dbc8a52ac5</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00034, C-00152, C-00154, C-00155, C-00156, C-00157, C-00158</td></tr>
+<tr><td class="t">11-30 01:49</td><td class="h">1c924ba09f</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00143, C-00145, C-00146, C-00147, C-00148, C-00149, C-00150, C-00151</td></tr>
+<tr><td class="t">11-30 01:44</td><td class="h">04ec745689</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00034, C-00136, C-00137, C-00138, C-00139, C-00140, C-00141, C-00142</td></tr>
+<tr><td class="t">11-30 01:40</td><td class="h">afe7d31c22</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00135</td></tr>
+<tr><td class="t">11-30 01:39</td><td class="h">82cccf79cf</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00128, C-00129, C-00130, C-00131, C-00132, C-00133, C-00134</td></tr>
+<tr><td class="t">11-30 01:38</td><td class="h">038e6e7108</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00119</td></tr>
+<tr><td class="t">11-30 01:36</td><td class="h">bb2b480dd4</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00127</td></tr>
+<tr><td class="t">11-30 01:35</td><td class="h">1a28e8ed14</td><td>年轮环(既有居民迭代·零新注册) 2026-11-30: C-00126</td></tr>
+</tbody></table>
+
+<h2>页面新鲜度<em>census/export 下的单页 · 按更新时间倒序</em></h2>
+<table><thead><tr><th>页面</th><th>体积</th><th>更新</th><th>状态</th></tr></thead><tbody>
+<tr><td><a href="city-rumors.html">city-rumors.html</a></td><td class="n">14 KB</td><td class="t">11-30 10:13</td><td>新</td></tr>
+<tr><td><a href="gene-ledger.html">gene-ledger.html</a></td><td class="n">152 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="run.html">run.html</a></td><td class="n">6 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-objects.html">city-objects.html</a></td><td class="n">102 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-ops.html">city-ops.html</a></td><td class="n">16 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-proposals.html">city-proposals.html</a></td><td class="n">34 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-reflections.html">city-reflections.html</a></td><td class="n">14 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-ring-openings.html">city-ring-openings.html</a></td><td class="n">22 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-ring-picks.html">city-ring-picks.html</a></td><td class="n">20 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-ring-refusals.html">city-ring-refusals.html</a></td><td class="n">69 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-meets.html">city-meets.html</a></td><td class="n">42 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-growth.html">city-growth.html</a></td><td class="n">5 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-lexicon.html">city-lexicon.html</a></td><td class="n">191 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-goals.html">city-goals.html</a></td><td class="n">17 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-dossiers.html">city-dossiers.html</a></td><td class="n">1399 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-chronicle.html">city-chronicle.html</a></td><td class="n">190 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-ring-trend.html">city-ring-trend.html</a></td><td class="n">25 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+<tr><td><a href="city-ring-quality.html">city-ring-quality.html</a></td><td class="n">16 KB</td><td class="t">11-30 02:14</td><td>新</td></tr>
+<tr><td><a href="city-3d.html">city-3d.html</a></td><td class="n">8 KB</td><td class="t">11-26 17:18</td><td>陈旧</td></tr>
+<tr><td><a href="resident-gallery.html">resident-gallery.html</a></td><td class="n">3243 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="meet-candidates.html">meet-candidates.html</a></td><td class="n">28 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-voices.html">city-voices.html</a></td><td class="n">15 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-today.html">city-today.html</a></td><td class="n">6046 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-ring-recency.html">city-ring-recency.html</a></td><td class="n">6 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-relations.html">city-relations.html</a></td><td class="n">18 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-map.html">city-map.html</a></td><td class="n">864 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-districts.html">city-districts.html</a></td><td class="n">51 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-dashboard.html">city-dashboard.html</a></td><td class="n">67 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-coverage.html">city-coverage.html</a></td><td class="n">25 KB</td><td class="t">11-20 21:18</td><td>陈旧</td></tr>
+<tr><td><a href="city-life.html">city-life.html</a></td><td class="n">22 KB</td><td class="t">11-20 12:50</td><td>陈旧</td></tr>
+<tr><td><a href="city-growth-p01.html">city-growth-p*.html（11 页）</a></td><td class="n">7406 KB</td><td class="t">11-30 02:15</td><td>新</td></tr>
+</tbody></table>
+
+<h2>库体量<em>居民卡与事件流实读</em></h2>
+<table><thead><tr><th>面</th><th>数值</th></tr></thead><tbody>
+<tr><td>居民（citizens-light）</td><td class="n">10115</td></tr>
+<tr><td>居民卡文件</td><td class="n">10091</td></tr>
+<tr><td>年轮条目</td><td class="n">96548</td></tr>
+<tr><td>已有年轮的居民</td><td class="n">10043</td></tr>
+<tr><td>城市事件（events/*.jsonl）</td><td class="n">126308</td></tr>
+</tbody></table>
+
+<h2>人格深化面<em>census/export/citizen-persona.jsonl 实读 · 确定性派生</em></h2>
+<table><thead><tr><th>面</th><th>数值</th></tr></thead><tbody>
+<tr><td>人格记录</td><td class="n">10114</td></tr>
+<tr><td>参与居民（非荣誉席位）</td><td class="n">10111</td></tr>
+<tr><td>习惯基因实际覆盖</td><td class="n">137</td></tr>
+<tr><td>人均习惯条数</td><td class="n">1.34</td></tr>
+<tr><td>方言语体覆盖</td><td class="n">6</td></tr>
+</tbody></table>
+
+<h2>年轮质量面<em>state/ring-quality-queue.json 实读 · 抽样工作单 cap 400（不是全量缺陷数）· 生成 2026-11-30 · 回溯起点 2026-09-01</em></h2>
+<table><thead><tr><th>缺陷口径</th><th colspan="3">分类计数（同一条可计入多个口径）</th></tr></thead><tbody>
+<tr><td>合计</td><td colspan="3" class="n">echo 106 · tmpl 58 · short 129 · sim 211</td></tr>
+</tbody></table>
+<table><thead><tr><th>席位</th><th>姓名</th><th>年轮日期</th><th>判负理由</th></tr></thead><tbody>
+<tr><td class="h">C-00157</td><td>余红</td><td class="t">2026-11-13</td><td>echo+tmpl</td></tr>
+<tr><td class="h">C-00349</td><td>段多多</td><td class="t">2026-11-13</td><td>echo+tmpl</td></tr>
+<tr><td class="h">C-02054</td><td>郑倩</td><td class="t">2026-11-12</td><td>echo+tmpl</td></tr>
+<tr><td class="h">C-07945</td><td>闸门-3</td><td class="t">2026-11-26</td><td>echo</td></tr>
+<tr><td class="h">C-00295</td><td>金红</td><td class="t">2026-11-26</td><td>echo</td></tr>
+<tr><td class="h">C-00353</td><td>管俊</td><td class="t">2026-11-24</td><td>echo</td></tr>
+<tr><td class="h">C-00371</td><td>苏莉</td><td class="t">2026-11-24</td><td>echo</td></tr>
+<tr><td class="h">C-04469</td><td>佩奇·小</td><td class="t">2026-11-24</td><td>echo</td></tr>
+</tbody></table>
+<div class="note">全量复读/过短/模板三段判负由 Tools/ring_simile_audit.py 产出；修复走 19:00 后让路窗的 evolve 批（LLM 复写），本页只呈现队列，不改写任何年轮文本。</div>
+
+<h2>排产闸（显存）<em>state/vram-gate.jsonl 实读 · 阈值 85% · 最近一次 放行（10 分钟前） · 近 24h 让路 0/644 次 · 显存饥饿 0 次</em></h2>
+<table><thead><tr><th>探针时间</th><th>结果</th><th>显存占用</th><th>GPU 会话（WDDM 不报单进程显存·非诊断依据）</th></tr></thead><tbody>
+<tr><td class="t">11-30 10:03</td><td>放行</td><td class="n">58% · 7138/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 10:03</td><td>放行</td><td class="n">59% · 7267/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 10:03</td><td>放行</td><td class="n">58% · 7116/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 10:03</td><td>放行</td><td class="n">58% · 7116/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 10:00</td><td>放行</td><td class="n">58% · 7116/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 10:00</td><td>放行</td><td class="n">58% · 7116/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 09:59</td><td>放行</td><td class="n">58% · 7116/12282 MiB</td><td>—</td></tr>
+<tr><td class="t">11-30 09:59</td><td>放行</td><td class="n">58% · 7116/12282 MiB</td><td>—</td></tr>
+</tbody></table>
+<div class="note">「让路」＝GPU 被别的活占着，本轮年轮/相遇/反思批不启动（脚本自退，不是故障、也不计入零产出事故）；「显存饥饿」＝暖探针（1 token）无应答，整批零座席空烧退出（T-20261114-05）；「降级放行」＝桌面图形占卡但探针通过，批照跑；「放行」＝探针通过、批可开工。占用者取自 nvidia-smi compute-apps（Windows WDDM 不报单进程显存，故多数只见进程名）。</div>
+
+<h2>最近轮记<em>tasks/TASKS.md 内的轮号行</em></h2>
+<ul>
+<li>[2026-11-17 17:1x @BigLife-OSLoop R3370] 轮记：年轮批实跑成功（9 位居民新增年轮）+ 日更面 13 面重建</li>
+<li>[2026-11-17 17:05 @BigLife-OSLoop R3369] 轮记：日更面重建轮 + ring-lint 台账回归修复</li>
+<li>[2026-11-17 17:05 @BigLife-OSLoop R3368] 轮记：年轮清污落盘轮（存量黑话 848→1·零 LLM）</li>
+<li>[2026-11-17 16:2x @BigLife-OSLoop R3367] 轮记：日更面重建轮（10 面重出·零 LLM·让路窗守规）</li>
+<li>[2026-11-17 15:54 @BigLife-OSLoop R3365] 轮记：让路窗核查轮（零 LLM·零内容增量·全闸 PASS）</li>
+</ul>
+<div class="note">本页只汇总盘上既有事实，不写推断值；取不到的字段一律写「未取到」。</div>
+</main>
+<footer>BigLife · 硅基生命城市 · 产线实况页（确定性产物）</footer>
+</body></html>

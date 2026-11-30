@@ -132,9 +132,56 @@ def goal_of(cid, month, day_of_month):
             "start_date": month + "-01", "month": month}
 
 
+def _bigrams(s):
+    s = "".join(ch for ch in (s or "") if ch.strip())
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+RING_LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) \u300c(.*)\u300d \[\u951a\]", re.M)
+
+
+def progress_of(cid, month, card_text, steps_total=None):
+    """**真实进度**（不是日历）：本月有几天的年轮真的写到了这桩目标。
+
+    2026-11-25 CEO「往更智能化的方向」+ 本仓既有缺陷：`goal_of` 的 steps_done
+    是 `min(当月已过天数, steps_total)` —— 纯日历，等于**假进度**；而提示词只有
+    在 done 时才喂目标，整个月居民根本不知道自己在追什么，所谓 planning 不存在。
+
+    判据（可复算）：目标 token 的 2-gram 与当天年轮正文的 2-gram 交集 ≥2，
+    且这一天算一步。这是保守下限——写得越具体、越贴着目标，才越可能命中。
+    """
+    if not card_text:
+        return 0, steps_total or 0
+    seed = m_int(cid, "goal", month)
+    gtype = TYPE_ORDER[seed % 4]
+    spec = GOAL_TYPES[gtype]
+    band = _band(cid)
+    if band == "child" and spec.get("child"):
+        token = spec["child"]
+    elif band == "elder" and spec.get("elder"):
+        token = spec["elder"]
+    else:
+        token = spec["tokens"][(seed >> 8) % len(spec["tokens"])]
+    total = steps_total if steps_total is not None else 3 + ((seed >> 16) % 3)
+    tg = _bigrams(token)
+    days = set()
+    for m in RING_LINE.finditer(card_text):
+        day, body = m.group(1), m.group(2)
+        if not day.startswith(month):
+            continue
+        if len(tg & _bigrams(body)) >= 2:
+            days.add(day)
+    return min(total, len(days)), total
+
+
 def goal_line_for(cid, sig):
     """③ 兑现消费点（rumor_line_for/city_blk 同范式）。试点门外的民恒 "" →
-    build_prompt 逐字节零漂移；done 首达后 7 日窗内至多喂一次。"""
+    build_prompt 逐字节零漂移。
+
+    2026-11-25：**active 期也喂**（此前只在 done 喂，等于整月没有目标感）。
+    为避免天天重复同一句目标把复读闸惹毛，按 hash(cid+day) 每 3 天喂 1 天；
+    done 期仍用原来的 7 日窗。
+    """
     try:
         if not is_pilot(cid):
             return ""
@@ -145,14 +192,28 @@ def goal_line_for(cid, sig):
         month = m.group(1)
         day = int(now[8:10])
         g = goal_of(cid, month, day)
-        if not g or g["phase"] != "done":
+        if not g:
             return ""
-        days = day - 1                                   # 真实已过天数（steps_done 已被 min 钳位）
-        if not (g["steps_total"] <= days <= g["steps_total"] + DONE_WINDOW - 1):
-            return ""                        # 首达 7 日窗外（月内已喂过/窗未到）
-        return ("（候选事实块·你本月的小目标）你本月给自己立的小目标「%s」的步数已经走完（达成态）。"
-                "年轮若提及，只许以自己的口吻自然带过这桩达成，严禁编造达成的具体时间、地点或事件细节，"
-                "其余具体事仍只许来自上面的今日清单与此刻实况。" % g["goal_token"])
+        text = sig.get("card_text") or ""
+        k, total = progress_of(cid, month, text, g["steps_total"])
+        # 2026-11-25 修：**用真实进度决定喂什么**，不用日历 phase。
+        # 日历在当月第 5 天就把所有人标成 done（steps_total 只 3–5），而 done 块
+        # 又限定在 7 日窗内 → 第 12 天起全城没有一个人收到目标，planning 名存实亡
+        # （实测：2000 个 cid 里今天被喂目标的人数 = 0）。
+        if k >= total:
+            # 真达成：每 7 天提醒一次（按 cid+day 定序，避免天天复读）
+            if m_int(cid, "goal-done-feed", now) % 7 != 0:
+                return ""
+            return ("（候选事实块·你本月的小目标）你本月给自己立的小目标「%s」你已经走完了。"
+                    "年轮若提及，只许以自己的口吻自然带过这桩达成，严禁编造达成的具体时间、地点或事件细节，"
+                    "其余具体事仍只许来自上面的今日清单与此刻实况。" % g["goal_token"])
+        # 还没走完：每 3 天喂一次，写的是**真实步数**
+        if m_int(cid, "goal-feed", now) % 3 != 0:
+            return ""
+        return ("（候选事实块·你本月给自己立的小目标）「%s」。按你自己年轮里真正写到这件事的天数算，"
+                "到眼下走了 %d 步 / 共 %d 步。今天想往前推一步就写，不想写也不勉强；"
+                "若提及，只许写你自己手上此刻真在做的那一步，严禁编造时间/地点/他人承诺。"
+                % (g["goal_token"], k, total))
     except Exception:
         return ""
 
@@ -225,17 +286,24 @@ def qc():
     if not any(goal_line_for(r["id"], sig) == "" or "小目标" in goal_line_for(r["id"], sig)
                for r in rows):
         fails.append("goal_line_for malformed")
-    # 7) done 窗纪律：首达 7 日窗外恒 ""（月内至多一次）；窗内 done 民有且仅有窗判定
+    # 7) 喂目标纪律（2026-11-25 改约）：**判据从「日历窗」换成「真实进度」**。
+    #    旧断言（窗外恒空、窗内必喂）已作废——旧实现第 12 天起全城无人收到目标，
+    #    实测 3000 个 cid 今天命中 0 人。新契约：
+    #      a) 非试点恒 ""（上一条已覆盖）；
+    #      b) 进度没走完时，只有 hash(cid+day)%3==0 的那天才喂，且文中必须带真实步数；
+    #      c) 进度走完时，只有 hash(cid+day)%7==0 的那天才喂。
+    #    这里用「同一 cid 换 7 个日期，必有一天喂、必有一天不喂」来钉两侧边界。
     for r in rows:
-        d_over = min(31, r["steps_total"] + DONE_WINDOW + 1)   # 窗后日（days=total+7）
-        sig_o = {"now": "%04d-%02d-%02d 08:00" % (today.year, today.month, d_over)}
-        if goal_line_for(r["id"], sig_o) != "":
-            fails.append("done-window leak: %s" % r["id"])
+        got = []
+        for dd in range(1, 8):
+            sig_d = {"now": "%04d-%02d-%02d 08:00" % (today.year, today.month, dd),
+                     "card_text": ""}
+            got.append(goal_line_for(r["id"], sig_d))
+        if all(g == "" for g in got):
+            fails.append("feed-never-fires: %s" % r["id"])
             break
-        d_in = r["steps_total"] + 1                              # 首达日（days=steps_total）
-        sig_i = {"now": "%04d-%02d-%02d 08:00" % (today.year, today.month, d_in)}
-        if goal_line_for(r["id"], sig_i) == "":
-            fails.append("done-window miss (in-window empty): %s" % r["id"])
+        if any("步" not in g for g in got if g):
+            fails.append("feed-without-steps: %s" % r["id"])
             break
     # 8) jsonl schema 面（物化行全字段齐备）
     for r in rows[:5]:

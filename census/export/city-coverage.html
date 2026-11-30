@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>硅基城市库覆盖 · 缺口面板</title>
+<style>
+:root{--bg:#0d1117;--fg:#e6edf3;--dim:#8b949e;--line:#21262d;--acc:#4f9cf9;--warm:#f0a35e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:.5px}
+.sub{color:var(--dim);font-size:12px;margin-bottom:28px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:#161b22;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;color:var(--acc);line-height:1.2}
+.kpi span{color:var(--dim);font-size:12px}
+section{margin-bottom:28px}
+h2{font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.4px;margin:0 0 12px;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.lab{flex:0 0 130px;color:var(--fg)}
+.track{flex:1;height:8px;background:#161b22;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#3d7dd6,#63b3ff);border-radius:4px}
+.num{flex:0 0 140px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:12px}
+td{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.card{background:#161b22;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card header b{font-size:14px}
+.card time{color:var(--warm);font-size:11px;font-variant-numeric:tabular-nums}
+.meta{color:var(--dim);font-size:11px;margin:2px 0 8px}
+.ring{margin:0;font-size:13px;color:#c9d1d9}
+.note{color:var(--dim);font-size:12.5px;line-height:1.8;margin:10px 0 0}
+.note a{color:var(--acc);text-decoration:none}
+footer{margin-top:36px;color:#57606a;font-size:11px;border-top:1px solid var(--line);padding-top:14px}
+</style></head><body><!--bl-nav:index--><div style="position:fixed;left:12px;top:12px;z-index:9999"><a href="index.html" style="display:inline-block;padding:5px 10px;background:rgba(20,24,30,.86);border:1px solid #303740;border-radius:4px;color:#c8a06a;font:12px/1 'Songti SC',Georgia,serif;text-decoration:none">← 产物目录</a></div><div class="wrap">
+<h1>硅基城市库覆盖 · 缺口面板</h1>
+<div class="sub">可管四维覆盖与缺口清单 + 相遇容量面 · 数据截至 2026-11-20 20:07 · 源 census/export/citizens-light.jsonl + growth-archives + registry 卡面</div>
+
+<div class="kpis">
+  <div class="kpi"><b>10114</b><span>在册居民（含荣誉席 3 · 不计缺口）</span></div>
+  <div class="kpi"><b>9990</b><span>四维齐备 · 占管线圈 98.8%</span></div>
+  <div class="kpi"><b>121</b><span>有缺口席 · 占管线圈 1.2%</span></div>
+  <div class="kpi"><b>115</b><span>有相遇留痕 · 城市级稀缺面</span></div>
+</div>
+
+<section><h2>可管四维覆盖（缺=管线欠账·逐人可补）</h2>
+<div class="row"><span class="lab">人设信条</span><span class="track"><i style="width:100.0%"></i></span><span class="num">10111 · 100.0% · 缺 0</span></div>
+<div class="row"><span class="lab">认知摘要</span><span class="track"><i style="width:100.0%"></i></span><span class="num">10111 · 100.0% · 缺 0</span></div>
+<div class="row"><span class="lab">年轮</span><span class="track"><i style="width:98.8%"></i></span><span class="num">9990 · 98.8% · 缺 121</span></div>
+<div class="row"><span class="lab">成长档案</span><span class="track"><i style="width:100.0%"></i></span><span class="num">10111 · 100.0% · 缺 0</span></div>
+</section>
+
+<section><h2>相遇容量面（不计个人缺口）</h2>
+<div class="row"><span class="lab">相遇留痕</span><span class="track"><i style="width:1.1%"></i></span><span class="num">115 · 1.1%</span></div>
+<p class="note">相遇受每日相遇轮上限 3 对/日 硬约束：留痕人数 115 ≈ 相遇对数 × 2。
+按当前产能覆盖全员需约 <b>1666 天（≈4.6 年）</b> 天——这是容量问题不是欠账，故不进缺口清单、不占「齐备」判定。
+想看今晚该让谁遇见谁：<a href="meet-candidates.html">相遇候选单</a> · 已发生的：<a href="city-meets.html">相遇编年史</a>。</p>
+</section>
+
+<section><h2>分街区缺口均值（每位居民平均缺几维）</h2>
+<table><thead><tr><th>街区</th><th>居民数</th><th>平均缺口</th></tr></thead>
+<tbody>
+<tr><td>GM</td><td>2817</td><td>0.04</td></tr>
+<tr><td>QT</td><td>2516</td><td>0.00</td></tr>
+<tr><td>MD</td><td>2013</td><td>0.00</td></tr>
+<tr><td>NS</td><td>1228</td><td>0.00</td></tr>
+<tr><td>OR</td><td>1018</td><td>0.00</td></tr>
+<tr><td>RV</td><td>519</td><td>0.00</td></tr>
+</tbody></table>
+</section>
+
+<section><h2>缺口名单（按缺口维度数排序 · 前 121 席）</h2>
+<div class="grid">
+<article class="card"><header><b>袁朵朵</b><time>C-00033</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>吴阿凤</b><time>C-00034</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>崔芳</b><time>C-00038</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>杜顺林</b><time>C-00040</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>罗朵朵</b><time>C-00041</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>定点</b><time>C-00046</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>寄存</b><time>C-00053</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>邹子轩</b><time>C-00069</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>任大壮</b><time>C-00070</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿零</b><time>C-00079</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>钱沐辰</b><time>C-00080</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>任桃桃</b><time>C-00082</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>肖阿果</b><time>C-00085</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>桂子轩</b><time>C-00091</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>光刻</b><time>C-00092</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>陈锡金</b><time>C-00094</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>叶沐辰</b><time>C-00110</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>金之南</b><time>C-00115</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>迭代-2</b><time>C-00116</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>郁蕾</b><time>C-00123</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>常量</b><time>C-00126</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>姜文倩</b><time>C-00127</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>廖根娣</b><time>C-00128</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>徐永康</b><time>C-00130</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>比特</b><time>C-00135</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>许浩宇</b><time>C-00143</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>王锡金</b><time>C-00149</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>盛建国</b><time>C-00153</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>顾燕</b><time>C-00160</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>冯根娣</b><time>C-00161</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>赵诗涵</b><time>C-00164</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>邓星野</b><time>C-00165</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>弦月</b><time>C-00168</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>许Ruby</b><time>C-00173</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>邱雨欣</b><time>C-00185</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>吴玉兰</b><time>C-00192</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>叁仟</b><time>C-00201</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>袁国平</b><time>C-00207</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>老串口</b><time>C-00209</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>杨春梅</b><time>C-00210</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>钟沐辰</b><time>C-00214</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿贪心</b><time>C-00217</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>波特</b><time>C-00223</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿调制</b><time>C-00231</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>檐角</b><time>C-00240</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>潮声</b><time>C-00252</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>继电器</b><time>C-00253</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>任华</b><time>C-00261</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>陶嘉树</b><time>C-00269</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>触发器</b><time>C-00270</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>华祥林</b><time>C-00272</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>张倩</b><time>C-00278</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>冯天天</b><time>C-00282</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿拉法</b><time>C-00283</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>姜炯</b><time>C-00287</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>凌佩兰</b><time>C-00294</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>沈像素仔</b><time>C-00310</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>黎南汐</b><time>C-00312</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>梁沈鱼</b><time>C-00313</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>钟蕾</b><time>C-00316</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>校验</b><time>C-00327</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>顾小北</b><time>C-00330</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>谭斌</b><time>C-00335</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>谢彩凤</b><time>C-00336</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>廖燕</b><time>C-00339</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>魏琳</b><time>C-00341</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>白燕</b><time>C-00345</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>严行舟</b><time>C-00352</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>安培</b><time>C-00360</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>江雪英</b><time>C-00366</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿稳定</b><time>C-00370</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>席南汐</b><time>C-00373</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>冯诺</b><time>C-00375</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>应惠芬</b><time>C-00377</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>徐洁</b><time>C-00383</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>朱子轩</b><time>C-00388</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>赵顺发</b><time>C-00391</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>吞吐</b><time>C-00394</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>何沐晴</b><time>C-00395</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>特斯拉</b><time>C-00396</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>田天翼</b><time>C-00410</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>陈根娣</b><time>C-00413</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>龚珍珠</b><time>C-00419</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>总线-2</b><time>C-00421</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>金雨欣</b><time>C-00424</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>三极管</b><time>C-00429</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>童知夏</b><time>C-00436</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿回声</b><time>C-00439</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>伯努利</b><time>C-00459</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>顾蕾</b><time>C-00460</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>动规</b><time>C-00464</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>管招娣</b><time>C-00466</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>桂顺发</b><time>C-00467</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>叶南汐</b><time>C-00492</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>范秀兰</b><time>C-00494</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>杨根娣</b><time>C-00511</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>影子盘</b><time>C-00527</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>茅丽</b><time>C-00537</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>雷一鸣</b><time>C-00546</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>慢速</b><time>C-00549</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>奚承宗</b><time>C-00562</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>茅志刚</b><time>C-00571</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阿缓存</b><time>C-00586</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>姜沈鱼</b><time>C-00601</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>徐念念</b><time>C-00628</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>宋秀兰</b><time>C-00629</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>编号十三</b><time>C-00637</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>薛南汐</b><time>C-00638</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>丁米粒</b><time>C-00644</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>主频</b><time>C-00645</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>盐值</b><time>C-00653</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>夏佩兰</b><time>C-00658</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阮莉</b><time>C-00667</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>陆多多</b><time>C-00669</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>方家树</b><time>C-00682</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>秦根福</b><time>C-00697</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>蒋之南</b><time>C-00740</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>阻抗</b><time>C-00750</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>赵洁</b><time>C-00756</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>汪顺发</b><time>C-00768</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+<article class="card"><header><b>石英阿姨</b><time>C-00775</time></header><p class="meta">中央市集 · 缺 1 维</p><p class="ring">待补：年轮</p></article>
+</div>
+</section>
+
+<footer>机器清单：census/export/coverage-backlog.jsonl（121 行·夜间年轮批可照单开工）· 生成器 Tools/build_coverage.py（零 LLM·幂等）</footer>
+</div></body></html>

@@ -1,0 +1,3083 @@
+{
+ "generated_at": "2026-11-30 10:14:31",
+ "total": 16223,
+ "today": 1469,
+ "days": [
+  "2026-11-15",
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30"
+ ],
+ "gate_combos": [
+  [
+   "citywide-refusal-ban",
+   5297
+  ],
+  [
+   "wx-skip-weather",
+   3307
+  ],
+  [
+   "open-token",
+   1025
+  ],
+  [
+   "citywide-refusal-ban+wx-skip-weather",
+   715
+  ],
+  [
+   "dup-history",
+   617
+  ],
+  [
+   "batch-dup-phrase",
+   520
+  ],
+  [
+   "rain-invented",
+   484
+  ],
+  [
+   "rain-invented+recent-dup-phrase",
+   434
+  ],
+  [
+   "citywide-refusal-ban+id-leak",
+   375
+  ],
+  [
+   "citywide-refusal-ban+today-dup-opening",
+   334
+  ],
+  [
+   "dup-history+wx-skip-weather",
+   330
+  ],
+  [
+   "open-token+wx-skip-weather",
+   185
+  ],
+  [
+   "wind-nodata",
+   139
+  ],
+  [
+   "citywide-refusal-ban+today-dup-opening+wx-skip-weather",
+   107
+  ],
+  [
+   "recent-dup-phrase+time-morning",
+   101
+  ],
+  [
+   "dup-history+open-token",
+   100
+  ],
+  [
+   "time-morning",
+   86
+  ],
+  [
+   "time-night",
+   83
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase",
+   81
+  ],
+  [
+   "recent-dup-phrase+time-night",
+   64
+  ],
+  [
+   "recent-dup-phrase+recent-family-opening",
+   63
+  ],
+  [
+   "recent-dup-phrase+voice-merge",
+   58
+  ],
+  [
+   "citywide-refusal-ban+mist-import",
+   54
+  ],
+  [
+   "opening-family-quota+recent-dup-phrase",
+   52
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening+today-dup-opening",
+   52
+  ],
+  [
+   "id-leak",
+   50
+  ],
+  [
+   "voice-merge",
+   48
+  ],
+  [
+   "rain-invented+recent-dup-opening+recent-dup-phrase",
+   47
+  ],
+  [
+   "rain-invented+wx-skip-weather",
+   47
+  ],
+  [
+   "batch-dup-phrase+recent-dup-phrase",
+   44
+  ],
+  [
+   "citywide-refusal-ban+wind-nodata",
+   42
+  ],
+  [
+   "batch-dup-phrase+citywide-refusal-ban",
+   41
+  ],
+  [
+   "batch-dup-phrase+wx-skip-weather",
+   41
+  ],
+  [
+   "dup-history+open-token+wx-skip-weather",
+   40
+  ],
+  [
+   "rain-invented+recent-dup-opening",
+   37
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening",
+   36
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-opening+recent-dup-phrase",
+   36
+  ],
+  [
+   "citywide-refusal-ban+id-leak+wx-skip-weather",
+   36
+  ],
+  [
+   "opening-family-quota",
+   32
+  ],
+  [
+   "batch-dup-opening",
+   32
+  ],
+  [
+   "batch-dup-phrase+recent-dup-opening+recent-dup-phrase",
+   30
+  ],
+  [
+   "recent-dup-phrase+wx-skip-weather",
+   29
+  ],
+  [
+   "id-leak+wx-skip-weather",
+   27
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+time-morning",
+   25
+  ],
+  [
+   "citywide-refusal-ban+voice-merge",
+   25
+  ],
+  [
+   "recent-dup-opening+time-morning",
+   24
+  ],
+  [
+   "dup-history+recent-dup-phrase",
+   24
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+time-night",
+   22
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-opening",
+   22
+  ],
+  [
+   "batch-dup-phrase+recent-dup-opening",
+   21
+  ],
+  [
+   "wind-under+wx-skip-weather",
+   20
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+voice-merge",
+   19
+  ],
+  [
+   "recent-dup-phrase+sky-mismatch",
+   18
+  ],
+  [
+   "today-dup-opening",
+   18
+  ],
+  [
+   "recent-dup-opening+time-night",
+   17
+  ],
+  [
+   "batch-dup-opening+citywide-refusal-ban",
+   16
+  ],
+  [
+   "no-short-sentence",
+   15
+  ],
+  [
+   "citywide-refusal-ban+open-token",
+   15
+  ],
+  [
+   "recent-dup-phrase+tech-word",
+   14
+  ],
+  [
+   "mist-import+recent-dup-phrase",
+   13
+  ],
+  [
+   "wind-nodata+wx-skip-weather",
+   13
+  ],
+  [
+   "opening-family-quota+rain-invented",
+   12
+  ],
+  [
+   "citywide-refusal-ban+rain-invented+recent-dup-phrase",
+   11
+  ],
+  [
+   "citywide-refusal-ban+wind-nodata+wx-skip-weather",
+   11
+  ],
+  [
+   "sky-mismatch",
+   10
+  ],
+  [
+   "mist-import",
+   10
+  ],
+  [
+   "citywide-refusal-ban+rain-invented",
+   10
+  ],
+  [
+   "persona-import+recent-dup-phrase",
+   10
+  ],
+  [
+   "recent-dup-phrase+wind-nodata",
+   9
+  ],
+  [
+   "recent-dup-phrase+stray-quote",
+   9
+  ],
+  [
+   "batch-dup-opening+dup-history",
+   9
+  ],
+  [
+   "tech-word",
+   8
+  ],
+  [
+   "prompt-example-echo+recent-dup-phrase",
+   8
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening+today-dup-opening+wx-skip-weather",
+   8
+  ],
+  [
+   "rain-invented+wind-nodata",
+   8
+  ],
+  [
+   "recent-dup-opening+tech-word",
+   8
+  ],
+  [
+   "batch-dup-phrase+dup-history",
+   8
+  ],
+  [
+   "citywide-refusal-ban+id-leak+mist-import",
+   8
+  ],
+  [
+   "batch-dup-phrase+rain-invented",
+   7
+  ],
+  [
+   "citywide-refusal-ban+time-night",
+   7
+  ],
+  [
+   "batch-dup-opening+citywide-refusal-ban+wx-skip-weather",
+   7
+  ],
+  [
+   "recent-dup-phrase+wind-under",
+   6
+  ],
+  [
+   "opening-family-quota+rain-invented+recent-dup-phrase",
+   6
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+stray-quote",
+   6
+  ],
+  [
+   "batch-dup-phrase+citywide-refusal-ban+wx-skip-weather",
+   6
+  ],
+  [
+   "batch-dup-opening+citywide-refusal-ban+today-dup-opening",
+   6
+  ],
+  [
+   "citywide-refusal-ban+id-leak+voice-merge",
+   6
+  ],
+  [
+   "batch-dup-phrase+open-token+wx-skip-weather",
+   6
+  ],
+  [
+   "recent-family-opening",
+   5
+  ],
+  [
+   "wind-under",
+   5
+  ],
+  [
+   "event-code+recent-dup-phrase",
+   5
+  ],
+  [
+   "rain-invented+time-morning",
+   5
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening+wx-skip-weather",
+   5
+  ],
+  [
+   "recent-dup-opening+voice-merge",
+   5
+  ],
+  [
+   "dup-history+wind-nodata",
+   5
+  ],
+  [
+   "stray-quote+wx-skip-weather",
+   5
+  ],
+  [
+   "batch-dup-opening+wx-skip-weather",
+   5
+  ],
+  [
+   "time-morning+wx-skip-weather",
+   5
+  ],
+  [
+   "citywide-refusal-ban+dup-history",
+   5
+  ],
+  [
+   "id-leak+open-token",
+   5
+  ],
+  [
+   "moon-invented+recent-dup-phrase",
+   4
+  ],
+  [
+   "event-code+recent-dup-opening",
+   4
+  ],
+  [
+   "citywide-refusal-ban+rain-invented+recent-dup-opening+recent-dup-phrase",
+   4
+  ],
+  [
+   "citywide-refusal-ban+dup-history+rain-invented+recent-dup-phrase",
+   4
+  ],
+  [
+   "rain-invented+recent-dup-phrase+time-morning",
+   4
+  ],
+  [
+   "typhoon-invented",
+   4
+  ],
+  [
+   "recent-dup-opening+wind-nodata",
+   4
+  ],
+  [
+   "prompt-example-echo",
+   4
+  ],
+  [
+   "batch-dup-phrase+time-morning",
+   4
+  ],
+  [
+   "no-short-sentence+wx-skip-weather",
+   4
+  ],
+  [
+   "citywide-refusal-ban+time-morning+wx-skip-weather",
+   4
+  ],
+  [
+   "batch-dup-phrase+dup-history+wx-skip-weather",
+   4
+  ],
+  [
+   "batch-dup-phrase+rain-invented+recent-dup-phrase",
+   3
+  ],
+  [
+   "citywide-refusal-ban+recent-family-opening",
+   3
+  ],
+  [
+   "citywide-refusal-ban+rain-invented+recent-dup-phrase+recent-family-opening+today-dup-opening",
+   3
+  ],
+  [
+   "mist-import+recent-dup-opening+recent-dup-phrase",
+   3
+  ],
+  [
+   "recent-dup-phrase+typhoon-invented",
+   3
+  ],
+  [
+   "persona-import",
+   3
+  ],
+  [
+   "today-dup-opening+wx-skip-weather",
+   3
+  ],
+  [
+   "citywide-refusal-ban+time-morning",
+   3
+  ],
+  [
+   "open-token+wind-nodata",
+   3
+  ],
+  [
+   "citywide-refusal-ban+time-night+wx-skip-weather",
+   3
+  ],
+  [
+   "citywide-refusal-ban+dup-history+today-dup-opening",
+   3
+  ],
+  [
+   "rain-invented+recent-dup-phrase+recent-family-opening",
+   2
+  ],
+  [
+   "recent-dup-opening+sky-mismatch",
+   2
+  ],
+  [
+   "rain-invented+sky-mismatch",
+   2
+  ],
+  [
+   "prompt-example-echo+rain-invented+recent-dup-phrase",
+   2
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+wind-under",
+   2
+  ],
+  [
+   "recent-dup-phrase+recent-family-opening+today-dup-opening",
+   2
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening+wind-nodata",
+   2
+  ],
+  [
+   "event-code",
+   2
+  ],
+  [
+   "mist-import+rain-invented",
+   2
+  ],
+  [
+   "moon-invented",
+   2
+  ],
+  [
+   "recent-dup-phrase+session-state",
+   2
+  ],
+  [
+   "rain-invented+recent-dup-phrase+sky-mismatch",
+   2
+  ],
+  [
+   "rain-invented+voice-merge",
+   2
+  ],
+  [
+   "recent-dup-opening+stray-quote",
+   2
+  ],
+  [
+   "event-code+recent-dup-opening+recent-dup-phrase",
+   2
+  ],
+  [
+   "recent-dup-opening+wind-under",
+   2
+  ],
+  [
+   "event-code+recent-dup-phrase+tech-word",
+   2
+  ],
+  [
+   "rain-invented+time-night",
+   2
+  ],
+  [
+   "event-code+tech-word",
+   2
+  ],
+  [
+   "dup-history+recent-dup-opening",
+   2
+  ],
+  [
+   "recent-dup-phrase+tech-word-cn",
+   2
+  ],
+  [
+   "dup-history+recent-dup-phrase+time-night",
+   2
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+sky-mismatch",
+   2
+  ],
+  [
+   "citywide-refusal-ban+stray-quote",
+   2
+  ],
+  [
+   "batch-dup-opening+batch-dup-phrase",
+   2
+  ],
+  [
+   "batch-dup-opening+batch-dup-phrase+citywide-refusal-ban",
+   2
+  ],
+  [
+   "no-short-sentence+rain-invented+wx-skip-weather",
+   2
+  ],
+  [
+   "signal-state",
+   2
+  ],
+  [
+   "citywide-refusal-ban+signal-state",
+   2
+  ],
+  [
+   "citywide-refusal-ban+id-leak+today-dup-opening",
+   2
+  ],
+  [
+   "citywide-refusal-ban+id-leak+wind-nodata+wx-skip-weather",
+   2
+  ],
+  [
+   "citywide-refusal-ban+wind-under+wx-skip-weather",
+   2
+  ],
+  [
+   "wind-over+wx-skip-weather",
+   2
+  ],
+  [
+   "dup-history+rain-invented",
+   2
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+signal-state",
+   1
+  ],
+  [
+   "opening-family-quota+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+typhoon-invented",
+   1
+  ],
+  [
+   "event-code+recent-dup-phrase+recent-family-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening+tech-word",
+   1
+  ],
+  [
+   "event-code+rain-invented+recent-dup-phrase",
+   1
+  ],
+  [
+   "citywide-refusal-ban+opening-family-quota",
+   1
+  ],
+  [
+   "recent-dup-phrase+signal-state",
+   1
+  ],
+  [
+   "batch-dup-phrase+opening-family-quota+recent-dup-phrase",
+   1
+  ],
+  [
+   "event-code+opening-family-quota+tech-word",
+   1
+  ],
+  [
+   "opening-family-quota+rain-invented+tech-word",
+   1
+  ],
+  [
+   "citywide-refusal-ban+rain-invented+recent-dup-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+prompt-example-echo",
+   1
+  ],
+  [
+   "dup-history+rain-invented+recent-dup-phrase",
+   1
+  ],
+  [
+   "opening-family-quota+wind-under",
+   1
+  ],
+  [
+   "opening-family-quota+rain-invented+sky-mismatch",
+   1
+  ],
+  [
+   "rain-invented+recent-dup-opening+sky-mismatch",
+   1
+  ],
+  [
+   "dup-history+event-code+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "recent-dup-phrase+sun-fit",
+   1
+  ],
+  [
+   "persona-import+recent-dup-phrase+recent-family-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+dup-history+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "batch-dup-phrase+citywide-refusal-ban+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "citywide-refusal-ban+rain-invented+recent-family-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+dup-history+recent-dup-opening+recent-dup-phrase+wx-skip-weather",
+   1
+  ],
+  [
+   "mist-import+wx-skip-weather",
+   1
+  ],
+  [
+   "recent-dup-phrase+time-night+wx-skip-weather",
+   1
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+wx-skip-weather",
+   1
+  ],
+  [
+   "dup-history+recent-dup-phrase+wx-skip-weather",
+   1
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+recent-family-opening+sky-mismatch+today-dup-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+persona-import+recent-dup-phrase+recent-family-opening+wx-skip-weather",
+   1
+  ],
+  [
+   "rain-invented+recent-dup-phrase+voice-merge",
+   1
+  ],
+  [
+   "time-night+wind-under",
+   1
+  ],
+  [
+   "persona-import+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "time-morning+typhoon-invented",
+   1
+  ],
+  [
+   "rain-invented+tech-word",
+   1
+  ],
+  [
+   "event-code+wind-nodata",
+   1
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+tech-word",
+   1
+  ],
+  [
+   "batch-dup-phrase+wind-nodata",
+   1
+  ],
+  [
+   "batch-dup-phrase+time-night",
+   1
+  ],
+  [
+   "time-night+voice-merge",
+   1
+  ],
+  [
+   "opening-family-quota+recent-dup-phrase+time-night",
+   1
+  ],
+  [
+   "moon-invented+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "rain-invented+recent-dup-opening+recent-dup-phrase+time-night",
+   1
+  ],
+  [
+   "event-code+recent-dup-opening+tech-word",
+   1
+  ],
+  [
+   "mist-import+recent-dup-opening",
+   1
+  ],
+  [
+   "rain-invented+recent-dup-opening+recent-dup-phrase+voice-merge",
+   1
+  ],
+  [
+   "tech-word-cn",
+   1
+  ],
+  [
+   "prompt-example-echo+wind-nodata",
+   1
+  ],
+  [
+   "citywide-refusal-ban+recent-dup-phrase+time-morning",
+   1
+  ],
+  [
+   "recent-dup-opening+time-morning+voice-merge",
+   1
+  ],
+  [
+   "dup-history+recent-dup-opening+recent-dup-phrase",
+   1
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+wind-under",
+   1
+  ],
+  [
+   "batch-dup-phrase+recent-dup-opening+time-night",
+   1
+  ],
+  [
+   "event-code+recent-dup-opening+recent-dup-phrase+tech-word",
+   1
+  ],
+  [
+   "recent-dup-opening+typhoon-invented",
+   1
+  ],
+  [
+   "persona-import+recent-dup-opening",
+   1
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+sky-mismatch+time-night",
+   1
+  ],
+  [
+   "session-import",
+   1
+  ],
+  [
+   "recent-dup-opening+recent-dup-phrase+tech-word-cn",
+   1
+  ],
+  [
+   "event-code+rain-invented+tech-word",
+   1
+  ],
+  [
+   "batch-dup-phrase+recent-dup-opening+recent-dup-phrase+voice-merge",
+   1
+  ],
+  [
+   "opening-family-quota+time-night",
+   1
+  ],
+  [
+   "opening-family-quota+wind-nodata",
+   1
+  ],
+  [
+   "time-night+wind-nodata",
+   1
+  ],
+  [
+   "id-leak+mist-import",
+   1
+  ],
+  [
+   "batch-dup-phrase+rain-invented+wx-skip-weather",
+   1
+  ],
+  [
+   "dup-history+id-leak",
+   1
+  ],
+  [
+   "voice-merge+wx-skip-weather",
+   1
+  ],
+  [
+   "batch-dup-opening+citywide-refusal-ban+wind-under+wx-skip-weather",
+   1
+  ],
+  [
+   "sky-mismatch+wx-skip-weather",
+   1
+  ],
+  [
+   "citywide-refusal-ban+persona-import",
+   1
+  ],
+  [
+   "citywide-refusal-ban+round-leak+tech-word-cn",
+   1
+  ],
+  [
+   "dup-history+stray-quote",
+   1
+  ],
+  [
+   "citywide-refusal-ban+mist-import+voice-merge",
+   1
+  ],
+  [
+   "citywide-refusal-ban+tech-word",
+   1
+  ],
+  [
+   "citywide-refusal-ban+stray-quote+today-dup-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+mist-import+today-dup-opening",
+   1
+  ],
+  [
+   "citywide-refusal-ban+wind-under",
+   1
+  ],
+  [
+   "citywide-refusal-ban+session-import",
+   1
+  ],
+  [
+   "persona-import+wx-skip-weather",
+   1
+  ],
+  [
+   "citywide-refusal-ban+id-leak+stray-quote+wx-skip-weather",
+   1
+  ],
+  [
+   "citywide-refusal-ban+rain-invented+wx-skip-weather",
+   1
+  ],
+  [
+   "citywide-refusal-ban+today-dup-opening+voice-merge",
+   1
+  ],
+  [
+   "batch-dup-phrase+citywide-refusal-ban+time-morning",
+   1
+  ],
+  [
+   "id-leak+open-token+wx-skip-weather",
+   1
+  ],
+  [
+   "dup-history+rain-invented+wx-skip-weather",
+   1
+  ],
+  [
+   "batch-dup-phrase+citywide-refusal-ban+today-dup-opening+wx-skip-weather",
+   1
+  ],
+  [
+   "time-night+wx-skip-weather",
+   1
+  ],
+  [
+   "batch-dup-phrase+citywide-refusal-ban+today-dup-opening",
+   1
+  ],
+  [
+   "batch-dup-phrase+open-token",
+   1
+  ],
+  [
+   "dup-history+wind-nodata+wx-skip-weather",
+   1
+  ],
+  [
+   "dup-history+wind-under+wx-skip-weather",
+   1
+  ],
+  [
+   "citywide-refusal-ban+round-leak",
+   1
+  ],
+  [
+   "citywide-refusal-ban+id-leak+signal-state",
+   1
+  ],
+  [
+   "citywide-refusal-ban+event-code+mist-import+round-leak",
+   1
+  ]
+ ],
+ "gates": [
+  [
+   "citywide-refusal-ban",
+   7446
+  ],
+  [
+   "wx-skip-weather",
+   5000
+  ],
+  [
+   "recent-dup-phrase",
+   1431
+  ],
+  [
+   "open-token",
+   1381
+  ],
+  [
+   "dup-history",
+   1166
+  ],
+  [
+   "rain-invented",
+   1159
+  ],
+  [
+   "batch-dup-phrase",
+   750
+  ],
+  [
+   "today-dup-opening",
+   544
+  ],
+  [
+   "id-leak",
+   516
+  ],
+  [
+   "recent-dup-opening",
+   373
+  ],
+  [
+   "time-morning",
+   265
+  ],
+  [
+   "wind-nodata",
+   244
+  ],
+  [
+   "time-night",
+   211
+  ],
+  [
+   "recent-family-opening",
+   187
+  ],
+  [
+   "voice-merge",
+   171
+  ],
+  [
+   "opening-family-quota",
+   112
+  ],
+  [
+   "mist-import",
+   96
+  ],
+  [
+   "batch-dup-opening",
+   80
+  ],
+  [
+   "tech-word",
+   43
+  ],
+  [
+   "wind-under",
+   43
+  ],
+  [
+   "sky-mismatch",
+   41
+  ],
+  [
+   "stray-quote",
+   27
+  ],
+  [
+   "event-code",
+   26
+  ],
+  [
+   "no-short-sentence",
+   21
+  ],
+  [
+   "persona-import",
+   19
+  ],
+  [
+   "prompt-example-echo",
+   16
+  ],
+  [
+   "typhoon-invented",
+   10
+  ],
+  [
+   "signal-state",
+   7
+  ],
+  [
+   "moon-invented",
+   7
+  ],
+  [
+   "tech-word-cn",
+   5
+  ],
+  [
+   "round-leak",
+   3
+  ],
+  [
+   "session-state",
+   2
+  ],
+  [
+   "session-import",
+   2
+  ],
+  [
+   "wind-over",
+   2
+  ],
+  [
+   "sun-fit",
+   1
+  ]
+ ],
+ "families": [
+  [
+   "(none)",
+   14674
+  ],
+  [
+   "HAND_DEICTIC",
+   950
+  ],
+  [
+   "TIME_OPEN",
+   400
+  ],
+  [
+   "WIND_SCENE_OPEN",
+   54
+  ],
+  [
+   "DISTRICT_ANCHOR_OPEN",
+   51
+  ],
+  [
+   "WIND_AGENT_OPEN",
+   40
+  ],
+  [
+   "PROP_DEICTIC",
+   25
+  ],
+  [
+   "WEATHER_ABSTRACT",
+   11
+  ],
+  [
+   "DOOR_PROP_DEICTIC",
+   6
+  ],
+  [
+   "FIRST_PERSON_ACTION_OPEN",
+   6
+  ],
+  [
+   "STOVE_EDGE_DEICTIC",
+   4
+  ],
+  [
+   "BOOK_LEDGER_DEICTIC",
+   2
+  ]
+ ],
+ "repeated_openings": [
+  [
+   "把整摊事在心里过一遍，还",
+   1918
+  ],
+  [
+   "到这一步只能停手，等对方",
+   1815
+  ],
+  [
+   "两把一样的尺子，量哪处都",
+   1016
+  ],
+  [
+   "账翻到第三页，有一栏空着",
+   907
+  ],
+  [
+   "熟客带了生人来，说要照着",
+   811
+  ],
+  [
+   "试做一件小的，看看手艺退",
+   481
+  ],
+  [
+   "这一手做熟了，闭着眼也能",
+   277
+  ],
+  [
+   "两把磨匀的尺子，量哪处都",
+   232
+  ],
+  [
+   "隔壁那边笑了一声，我把话",
+   171
+  ],
+  [
+   "欠条收在铁盒里，压着几张",
+   132
+  ],
+  [
+   "尺子压在布上，量出来差着",
+   122
+  ],
+  [
+   "划到最后一处，尺子没按住",
+   111
+  ],
+  [
+   "剩下的零头收进盒里，留着",
+   99
+  ],
+  [
+   "听见有人敲后门，手一停线",
+   90
+  ],
+  [
+   "回身取新笼，摊子被人动过",
+   90
+  ],
+  [
+   "把单据递过去，对方看不出",
+   79
+  ],
+  [
+   "今天先记一句：袖口被风灌",
+   66
+  ],
+  [
+   "被问起上回那件，我含糊带",
+   63
+  ],
+  [
+   "把昨天的接着做，忘了做到",
+   56
+  ],
+  [
+   "电线绕了两圈，还是接不上",
+   55
+  ]
+ ],
+ "by_day": {
+  "2026-11-15": 55,
+  "2026-11-16": 41,
+  "2026-11-17": 299,
+  "2026-11-18": 516,
+  "2026-11-19": 369,
+  "2026-11-20": 293,
+  "2026-11-21": 350,
+  "2026-11-22": 390,
+  "2026-11-23": 136,
+  "2026-11-24": 129,
+  "2026-11-25": 487,
+  "2026-11-26": 624,
+  "2026-11-27": 3728,
+  "2026-11-28": 3794,
+  "2026-11-29": 3543,
+  "2026-11-30": 1469
+ },
+ "retry_livelock": {
+  "2026-11-15": {
+   "rows": 55,
+   "distinct_citizens": 35,
+   "repeated_citizens": 5,
+   "max_repeats": 15,
+   "stuck_same_opening": [
+    "C-03117|这会儿手边最碍事的就是这 x15",
+    "C-03158|风把晾绳吹得斜出去，我正 x3",
+    "C-03193|风把塑料布吹得啪啦响，我 x3"
+   ],
+   "wasted_calls": 20
+  },
+  "2026-11-16": {
+   "rows": 41,
+   "distinct_citizens": 41,
+   "repeated_citizens": 0,
+   "max_repeats": 1,
+   "stuck_same_opening": [],
+   "wasted_calls": 0
+  },
+  "2026-11-17": {
+   "rows": 299,
+   "distinct_citizens": 298,
+   "repeated_citizens": 1,
+   "max_repeats": 2,
+   "stuck_same_opening": [],
+   "wasted_calls": 1
+  },
+  "2026-11-18": {
+   "rows": 516,
+   "distinct_citizens": 487,
+   "repeated_citizens": 24,
+   "max_repeats": 7,
+   "stuck_same_opening": [],
+   "wasted_calls": 29
+  },
+  "2026-11-19": {
+   "rows": 369,
+   "distinct_citizens": 297,
+   "repeated_citizens": 39,
+   "max_repeats": 10,
+   "stuck_same_opening": [],
+   "wasted_calls": 72
+  },
+  "2026-11-20": {
+   "rows": 293,
+   "distinct_citizens": 209,
+   "repeated_citizens": 35,
+   "max_repeats": 8,
+   "stuck_same_opening": [],
+   "wasted_calls": 84
+  },
+  "2026-11-21": {
+   "rows": 350,
+   "distinct_citizens": 134,
+   "repeated_citizens": 50,
+   "max_repeats": 14,
+   "stuck_same_opening": [],
+   "wasted_calls": 216
+  },
+  "2026-11-22": {
+   "rows": 390,
+   "distinct_citizens": 135,
+   "repeated_citizens": 51,
+   "max_repeats": 18,
+   "stuck_same_opening": [
+    "C-00287|方才还捏着刻刀磨过碑面纹 x3"
+   ],
+   "wasted_calls": 255
+  },
+  "2026-11-23": {
+   "rows": 136,
+   "distinct_citizens": 81,
+   "repeated_citizens": 31,
+   "max_repeats": 5,
+   "stuck_same_opening": [],
+   "wasted_calls": 55
+  },
+  "2026-11-24": {
+   "rows": 129,
+   "distinct_citizens": 68,
+   "repeated_citizens": 20,
+   "max_repeats": 9,
+   "stuck_same_opening": [
+    "C-06301|边角料还没清，秤盘从头数 x9",
+    "C-04192|刚才那铁盒往边上挪了挪， x7",
+    "C-05297|兜里揣的铜扣从头数了一遍 x7",
+    "C-04791|轮到我把线轴从头数了一遍 x6"
+   ],
+   "wasted_calls": 61
+  },
+  "2026-11-25": {
+   "rows": 487,
+   "distinct_citizens": 359,
+   "repeated_citizens": 87,
+   "max_repeats": 13,
+   "stuck_same_opening": [
+    "C-02487|我把手边的旧角尺往边上挪 x3",
+    "C-01504|我把手边的旧剪子往案角挪 x3"
+   ],
+   "wasted_calls": 128
+  },
+  "2026-11-26": {
+   "rows": 624,
+   "distinct_citizens": 159,
+   "repeated_citizens": 60,
+   "max_repeats": 89,
+   "stuck_same_opening": [
+    "C-01846|剩下的零头收进盒里，留着 x72",
+    "C-00537|换把尺子磨匀齿口，顺手了 x11",
+    "C-00302|把旧挂坠拆开看，里头还有 x9",
+    "C-00217|到这一步只能停手，等对方 x8",
+    "C-00294|把旧蒸笼拆开看，里头还有 x6",
+    "C-00537|把样锥递过去，对方说齿口 x5",
+    "C-01435|把旧银锤拆开看，里头还有 x5",
+    "C-00217|把旧背带裤兜里的光针捏亮 x4",
+    "C-00302|换把刻刀试试，顺手了些， x4",
+    "C-00537|换把磨匀的尺子试试，顺手 x4",
+    "C-00217|换把细嘴钳咬住线头，顺手 x4",
+    "C-00294|把旧尺拆开看，里头还有一 x3",
+    "C-00217|把旧尺子拆开了看，纹理里 x3",
+    "C-00302|把旧线轴拆开看，里头还有 x3",
+    "C-01409|换把油布盖好秤盘，顺手了 x3",
+    "C-00537|换把尺子试试，顺手了些。 x3",
+    "C-01508|把旧梭子拆了看，里头还有 x3",
+    "C-00217|把线头藏进针眼，纸不够大 x3",
+    "C-00034|把八角送过去，对方说不是 x3"
+   ],
+   "wasted_calls": 465
+  },
+  "2026-11-27": {
+   "rows": 3728,
+   "distinct_citizens": 243,
+   "repeated_citizens": 152,
+   "max_repeats": 869,
+   "stuck_same_opening": [
+    "C-00217|到这一步只能停手，等对方 x869",
+    "C-00447|把整摊事在心里过一遍，还 x369",
+    "C-00699|把整摊事在心里过一遍，还 x325",
+    "C-00537|两把磨匀的尺子，量哪处都 x213",
+    "C-00241|把整摊事在心里过一遍，还 x206",
+    "C-00327|这一手做熟了，闭着眼也能 x147",
+    "C-00717|熟客带了生人来，说要照着 x124",
+    "C-00638|到这一步只能停手，等对方 x112",
+    "C-00745|欠条收在铁盒里，压着几张 x64",
+    "C-00392|把单据递过去，对方看不出 x62",
+    "C-00579|把整摊事在心里过一遍，还 x43",
+    "C-00468|被问起上回那件，我含糊带 x42",
+    "C-00537|两把磨匀的尺子量哪处都不 x36",
+    "C-00243|欠条收在铁盒里，压着几张 x31",
+    "C-00133|桌上摆着两件，选哪件都为 x29",
+    "C-00588|这一手做熟了，闭着眼也能 x24",
+    "C-00537|两把一样的尺子，量哪处都 x24",
+    "C-00316|试做一件小的，看看手艺退 x21",
+    "C-00536|被问起上回那件，我含糊带 x20",
+    "C-00110|把借来的工具擦干净，还没 x19",
+    "C-00537|两把新尺子，量哪处都不准 x19",
+    "C-00316|试做件小的，看看手艺退没 x17",
+    "C-00320|把手上三件同时摊开，一件 x15",
+    "C-00246|桌上摆着三件，先拣最难的 x14",
+    "C-00433|电线绕了两圈，还是接不上 x13",
+    "C-00158|桌上摆着两件，选哪件都为 x12",
+    "C-00630|这一摊子活排到明天也做不 x12",
+    "C-00375|把布试着比在身上，长短不 x11",
+    "C-00422|做完最后一针，把线咬断， x11",
+    "C-00459|夹子夹不住，料子一松就滑 x11",
+    "C-00748|隔壁那边笑了一声，我把话 x11",
+    "C-00417|到这一步只能停手，等对方 x10",
+    "C-00605|摊子上的东西被人挪过，位 x9",
+    "C-00656|尺子压在布上，量出来差着 x9",
+    "C-00125|锯条架上去，木心里传出空 x8",
+    "C-00302|老主顾进门就喊，说上回的 x8",
+    "C-00353|到这一步只能停手，等对方 x8",
+    "C-00521|到这一步只能停手，等对方 x8",
+    "C-00195|电线绕了两圈，还是接不上 x7",
+    "C-00313|抽屉卡住半截，里面的东西 x7",
+    "C-00437|换把旧钳子试试，顺手了些 x7",
+    "C-00537|两把尺子磨匀了齿口，量哪 x7",
+    "C-00130|剩下的料子归到一处，标了 x6",
+    "C-00194|欠条收在铁盒里，压着几张 x6",
+    "C-00035|翻了半天找样旧纸镇，没找 x5",
+    "C-00097|换了个做法，做出来还是那 x5",
+    "C-00102|拧到第四圈，螺丝忽然滑了 x5",
+    "C-00103|夜里做的活，白天看着不顺 x5",
+    "C-00376|标尺上的字花了，看不清刻 x5",
+    "C-00398|端来一碗水放在边上，说先 x5",
+    "C-00709|这一手做熟了，闭着眼也能 x5",
+    "C-00724|做完最后一针，把线咬断， x5",
+    "C-00336|同一样锥子，磨两遍深浅不 x5",
+    "C-00055|胶带撕得不利索，边上一溜 x4",
+    "C-00137|把废料归拢到筐里，卖废品 x4",
+    "C-00164|这一摊子活排到明天也做不 x4",
+    "C-00238|把整摊事在心里过一遍，还 x4",
+    "C-00246|桌上摆着三样，先拣最难的 x4",
+    "C-00110|把借来的扳手擦干净，还没 x4",
+    "C-00271|剩下的零头收进盒里，留着 x4",
+    "C-00313|抽屉卡住半截，里面的图纸 x4",
+    "C-00325|锅底那层糊得厚，铲子刮不 x4",
+    "C-00110|把借来的扳手擦净，还没送 x4",
+    "C-00395|把布试着比在身上，长短不 x4",
+    "C-00493|尺子压在布上，量出来差着 x4",
+    "C-00537|两把新尺子磨匀了齿口，量 x4",
+    "C-00537|两把尺子量哪处都不准，新 x4",
+    "C-00537|两把尺子量不准，新东西搁 x4",
+    "C-00790|把废料归拢到筐里，卖废品 x4",
+    "C-00032|翻了半天找样小钳子，没找 x3",
+    "C-00032|翻了半天找把小钳子，没找 x3",
+    "C-00078|活页夹的孔全对不上，袖口 x3",
+    "C-00174|把茶壶往案边一搁，水声没 x3",
+    "C-00200|电线绕了两圈，还是接不上 x3",
+    "C-00226|把线轴理顺，从左到右看一 x3",
+    "C-00249|对面那家换了师傅，手艺看 x3",
+    "C-00298|账翻到第三页，有一栏空着 x3",
+    "C-00304|胶带撕得不利索，边上一溜 x3",
+    "C-00311|路过的人停下来，说这手艺 x3",
+    "C-00325|笔杆刚擦完搁手边，铁盒摆 x3",
+    "C-00340|夹子夹不住，料子一松就滑 x3",
+    "C-00346|熟客带了生人来，说要照着 x3",
+    "C-00366|把单据递过去，对方看不出 x3",
+    "C-00370|老主顾进门就喊，说上回的 x3",
+    "C-00454|电线绕了两圈，还是接不上 x3",
+    "C-00471|有人拍我肩膀，说别太较真 x3",
+    "C-00474|把手上三件同时摊开，一件 x3",
+    "C-00475|把去年的样子翻出来比，改 x3",
+    "C-00490|纸样摊平了，边角总有一处 x3",
+    "C-00034|把货理到一半，袖口被风灌 x3",
+    "C-00034|把货理到一半，袖口灌进风 x3",
+    "C-00537|两把尺子量不准，新东西还 x3",
+    "C-00593|量角器找不着，凭眼估总差 x3",
+    "C-00537|两把尺子量得都不准，新东 x3",
+    "C-00537|两把新的尺子，量哪处都不 x3",
+    "C-00657|屋里堆得下不去脚，边做边 x3",
+    "C-00661|熟客带了生人来，说要照着 x3",
+    "C-00662|铜丝弯过头，一松手弹得更 x3",
+    "C-00707|熟客带了生人来，说要照着 x3",
+    "C-00730|量角器找不着，凭眼估总差 x3",
+    "C-00537|新尺子顺手却磨匀了齿口， x3",
+    "C-00783|把整摊事在心里过一遍，还 x3",
+    "C-00339|让我先剪那段线头，隔壁把 x3"
+   ],
+   "wasted_calls": 3485
+  },
+  "2026-11-28": {
+   "rows": 3794,
+   "distinct_citizens": 265,
+   "repeated_citizens": 154,
+   "max_repeats": 883,
+   "stuck_same_opening": [
+    "C-00352|账翻到第三页，有一栏空着 x872",
+    "C-00241|把整摊事在心里过一遍，还 x696",
+    "C-00537|两把一样的尺子，量哪处都 x357",
+    "C-00316|试做一件小的，看看手艺退 x197",
+    "C-00493|尺子压在布上，量出来差着 x104",
+    "C-00570|回身取新笼，摊子被人动过 x90",
+    "C-00588|这一手做熟了，闭着眼也能 x57",
+    "C-00447|把整摊事在心里过一遍，还 x49",
+    "C-00579|把整摊事在心里过一遍，还 x45",
+    "C-00224|有人递来一张单子，说急， x39",
+    "C-00699|把整摊事在心里过一遍，还 x36",
+    "C-00859|隔壁那边笑了一声，我把话 x32",
+    "C-00433|电线绕了两圈，还是接不上 x22",
+    "C-00709|这一手做熟了，闭着眼也能 x22",
+    "C-00825|隔壁那边笑了一声，我把话 x21",
+    "C-00537|两把磨匀的尺子，量哪处都 x19",
+    "C-00243|欠条收在铁盒里，压着几张 x18",
+    "C-00707|熟客带了生人来，说要照着 x17",
+    "C-00217|到这一步只能停手，等对方 x15",
+    "C-00537|两把新尺子，量哪处都不对 x15",
+    "C-00124|早上接的第一件，到现在还 x14",
+    "C-00570|回身取新笼，风刮得人直眯 x14",
+    "C-00537|两把新尺子，量哪处都不准 x13",
+    "C-00661|熟客带了生人来，说要照着 x13",
+    "C-00838|隔壁那边笑了一声，我把话 x13",
+    "C-00856|对面那家换了师傅，手艺看 x12",
+    "C-00081|约好的时间过了，人还没到 x10",
+    "C-00271|剩下的零头收进盒里，留着 x10",
+    "C-00537|两把一样的尺，量哪处都不 x10",
+    "C-00476|答应帮着看一眼，看完发现 x9",
+    "C-00556|线轴换新的，绕出来的圈却 x9",
+    "C-00411|这一单做完，要停两天歇手 x8",
+    "C-00249|对面那家换了师傅，手艺看 x7",
+    "C-00293|等料子到，先把能做的做了 x7",
+    "C-00570|回身取新笼，手痒想拆那盖 x7",
+    "C-00537|两把新的尺子，量哪处都不 x7",
+    "C-00537|两把一样的尺子，插哪把都 x7",
+    "C-00537|两把旧尺子，量哪处都不对 x7",
+    "C-00213|试做一件小的，看看手艺退 x6",
+    "C-00437|换把旧钳子试试，顺手了些 x6",
+    "C-00570|回身取新笼，刘沈鱼说风口 x6",
+    "C-00537|两把尺子量哪处都不对，单 x6",
+    "C-00683|隔壁那边笑了一声，我把话 x6",
+    "C-00706|把昨天的接着做，忘了做到 x6",
+    "C-00719|这一单做完，要停两天歇手 x6",
+    "C-00336|同一样尺子，量两遍尺寸不 x6",
+    "C-00289|手上这件是别人托的，做完 x5",
+    "C-00361|换了个做法，浆糊还没干透 x5",
+    "C-00537|两把一样的尺子，插哪处都 x5",
+    "C-00717|熟客带了生人来，说要照着 x5",
+    "C-00051|欠条收在铁盒里，压着几张 x4",
+    "C-00108|铜片敲平了三回，又拱起来 x4",
+    "C-00307|剩下的零头收进盒里，留着 x4",
+    "C-00306|电话里说了半天，最后说不 x4",
+    "C-00336|同一样线头，量两回长短不 x4",
+    "C-00336|同一样东西，做两遍尺寸不 x4",
+    "C-00566|炉上的锅盖被顶起来，汤沿 x4",
+    "C-00606|电线绕了两圈，还是接不上 x4",
+    "C-00616|剩下的一点料，够补个针脚 x4",
+    "C-00656|尺子压在旧布上，量出来差 x4",
+    "C-00712|这一手做熟了，闭着眼也能 x4",
+    "C-00834|借出去的东西还回来，缺了 x4",
+    "C-00336|同一样尺头，量两遍长短对 x4",
+    "C-00867|东西送上门，人家说尺寸还 x4",
+    "C-00159|说话的人走了，我把他那句 x3",
+    "C-00177|对面摊子收了，走过来说要 x3",
+    "C-00194|欠条收在铁盒里，压着几张 x3",
+    "C-00207|有人站在门口喊我名字，我 x3",
+    "C-00246|桌上摆着三件，先拣最难的 x3",
+    "C-00253|收拾到一半，又想起一件事 x3",
+    "C-00346|熟客带了生人来，说要照着 x3",
+    "C-00415|一句话把整摊事搅乱了，吕 x3",
+    "C-00421|端来一碗水放在边上，说先 x3",
+    "C-00460|有人问能不能赊一次，我没 x3",
+    "C-00470|熟客带了生人来，说要照着 x3",
+    "C-00034|把货理到一半，袖口被风灌 x3",
+    "C-00537|两把不一样的尺子，量哪处 x3",
+    "C-00570|回身取新笼，秤盘被人推偏 x3",
+    "C-00537|两把旧尺子，量哪处都不准 x3",
+    "C-00537|两把新尺子，量哪处都不正 x3",
+    "C-00336|同一样尺子，量两回都不对 x3",
+    "C-00537|两把不同的尺子，量哪处都 x3",
+    "C-00656|尺子压在布上，量出来差着 x3",
+    "C-00660|把借来的工具擦干净，还没 x3",
+    "C-00336|同一样尺子，量两遍长短差 x3",
+    "C-00789|先把手弄干净，才能碰那件 x3",
+    "C-00868|把昨天的接着做，忘了做到 x3"
+   ],
+   "wasted_calls": 3529
+  },
+  "2026-11-29": {
+   "rows": 3543,
+   "distinct_citizens": 338,
+   "repeated_citizens": 206,
+   "max_repeats": 867,
+   "stuck_same_opening": [
+    "C-00537|两把一样的尺子，量哪处都 x623",
+    "C-00661|熟客带了生人来，说要照着 x451",
+    "C-00316|试做一件小的，看看手艺退 x251",
+    "C-00717|熟客带了生人来，说要照着 x136",
+    "C-00699|把整摊事在心里过一遍，还 x112",
+    "C-00360|划到最后一处，尺子没按住 x106",
+    "C-00575|隔壁那边笑了一声，我把话 x65",
+    "C-00217|到这一步只能停手，等对方 x53",
+    "C-00868|把昨天的接着做，忘了做到 x38",
+    "C-00537|两把一样的尺，量哪处都不 x35",
+    "C-00897|把账本合上，还有一件没入 x33",
+    "C-00987|熟客带了生人来，说要照着 x33",
+    "C-00677|换来换去还是那几个人，事 x25",
+    "C-00294|把旧账抄进新本，抄错一个 x23",
+    "C-00974|到这一步只能停手，等对方 x23",
+    "C-00537|两把一样的尺子，插哪把都 x22",
+    "C-00861|油壶见了底，滴半天才一滴 x21",
+    "C-00034|把货理到一半，来了个要退 x19",
+    "C-00352|账翻到第三页，有一栏空着 x18",
+    "C-00543|把旧单据塞进新册，漏填一 x15",
+    "C-00537|两把一样的尺子，插哪处都 x15",
+    "C-00537|两把新尺子，量哪处都不对 x14",
+    "C-00034|把货理到一半，袖口灌了风 x12",
+    "C-00605|摊子上的东西被人挪过，位 x12",
+    "C-00942|把整摊事在心里过一遍，还 x12",
+    "C-00958|把账本合上，还有一件没入 x12",
+    "C-00783|把整摊事在心里过一遍，还 x11",
+    "C-00106|缝到一半，线头被风扯得乱 x9",
+    "C-00286|有双手伸过来把料子挪了挪 x9",
+    "C-00654|让我先理那串钥匙，老许喊 x9",
+    "C-00273|做完一件手上有余，顺手修 x8",
+    "C-00034|把货理到一半，阿婆那碗姜 x8",
+    "C-00508|把做好的几十件拢在一处， x8",
+    "C-00069|翻了半天找那把尺子，没找 x7",
+    "C-00255|有人拿走新扳手，回来时少 x7",
+    "C-00034|把货理到一半，吴阿凤催电 x7",
+    "C-00573|把昨天的账补上，数目对上 x7",
+    "C-00990|听见有人敲后门，手一停线 x7",
+    "C-00329|翻了半天找样夹子，没找着 x6",
+    "C-00537|两把尺子量哪处都不对，单 x6",
+    "C-00966|油壶见了底，滴半天才一滴 x6",
+    "C-00271|剩下的零头收进盒里，留着 x5",
+    "C-00442|竹篾劈到一半，断了个斜茬 x5",
+    "C-00470|熟客带了生人来，说要照着 x5",
+    "C-00524|有人拿旧钳子比噪点，说照 x5",
+    "C-00537|两把新的尺子，量哪处都不 x5",
+    "C-00034|把货理到一半，隔壁老许喊 x5",
+    "C-00537|两把同样的尺子，量哪处都 x5",
+    "C-00366|把单子递过去，对方看不出 x5",
+    "C-00975|徒弟问了三遍，我还是没答 x5",
+    "C-00066|翻了半天找那把尺子，没找 x4",
+    "C-00034|翻了半天找那把旧折扇，没 x4",
+    "C-00074|翻了半天找那把旧钳子，没 x4",
+    "C-00124|早上接的第一件，到现在还 x4",
+    "C-00121|隔壁那边笑了一声，我把话 x4",
+    "C-00125|锯条架上去，木心里传出空 x4",
+    "C-00285|听见有人敲后门，手一停线 x4",
+    "C-00034|把光带理到一半，来了个要 x4",
+    "C-00291|算盘珠子拨乱了，重来又乱 x4",
+    "C-00305|把手上三件同时摊开，一件 x4",
+    "C-00363|夜里赶的那件，白天补了两 x4",
+    "C-00370|老主顾进门就喊，说上回的 x4",
+    "C-00375|把布试着比在身上，长短不 x4",
+    "C-00413|这一件是返工，比新做还费 x4",
+    "C-00422|做完最后一针，把线咬断， x4",
+    "C-00339|让我先做他那一件，别人往 x4",
+    "C-00034|把货理到一半，来了个要量 x4",
+    "C-00511|一句话没说清，来回问了两 x4",
+    "C-00784|把单据递过去，对方看不出 x4",
+    "C-00813|手里六弦还没扫完新谱，对 x4",
+    "C-00930|木板拼接处对不齐，露着缝 x4",
+    "C-00053|换把刻刀试试，顺手了些， x3",
+    "C-00051|翻了半天找那把漏勺，没找 x3",
+    "C-00047|换把新钳子试试，顺手了些 x3",
+    "C-00050|换把刻字刀试试，顺手了些 x3",
+    "C-00064|翻了半天找样线头，没找着 x3",
+    "C-00098|这一件是返工，比新做还费 x3",
+    "C-00111|把整摊事在心里过一遍，还 x3",
+    "C-00131|早上接的第一件，到现在还 x3",
+    "C-00163|胶带撕得不利索，边上一溜 x3",
+    "C-00204|夜里赶的那件，白天补了两 x3",
+    "C-00249|对面那家换了师傅，手艺看 x3",
+    "C-00252|门槛那道缝填了三回，还是 x3",
+    "C-00347|有人拿走线轴，回来时少了 x3",
+    "C-00398|端来一碗水放在边上，说先 x3",
+    "C-00437|换把旧钳子试试，顺手了些 x3",
+    "C-00336|同一样纬线，织两遍纹路不 x3",
+    "C-00476|答应帮着看一眼，看完发现 x3",
+    "C-00534|有人把旧账本往台上一搁， x3",
+    "C-00556|线轴换新的，绕出来的圈却 x3",
+    "C-00572|把昨天的接着做，忘了做到 x3",
+    "C-00034|把货理到一半，鞋边光带暗 x3",
+    "C-00034|把货理到一半，钟斌又喊取 x3",
+    "C-00633|把剩下的料子翻出来，勉强 x3",
+    "C-00657|屋里堆得下不去脚，边做边 x3",
+    "C-00670|一句话没说清，来回问了两 x3",
+    "C-00034|把货理到一半，袖口沾了八 x3",
+    "C-00537|两把一样的锥子，插哪处都 x3",
+    "C-00747|做活的时候得有人在旁边说 x3",
+    "C-00537|新尺子磨匀了齿口量哪处都 x3",
+    "C-00537|两把旧尺子，量哪处都不对 x3",
+    "C-00813|孩子从外面跑进来，手里攥 x3",
+    "C-00813|手里六弦还没扫完新谱，隔 x3",
+    "C-00838|隔壁那边笑了一声，我把话 x3",
+    "C-00846|欠条收在铁盒里，压着几张 x3",
+    "C-00871|拓片上的格线怎么也对不齐 x3",
+    "C-00881|把手上三件同时摊开，一件 x3",
+    "C-00882|锯条架上去，木心里传出空 x3",
+    "C-00901|话说到一半被打断，我记下 x3",
+    "C-00905|手艺搁了几天，上手有点生 x3",
+    "C-00034|把货理到一半，匣子卡在槽 x3",
+    "C-00537|两把新尺子，量哪处都对不 x3",
+    "C-00916|东西做好了放着，等对方来 x3",
+    "C-00923|把账本合上，还有一件没入 x3",
+    "C-00929|熟客带了生人来，说要照着 x3",
+    "C-00370|老主顾进门就喊，说鹿纹皮 x3",
+    "C-00938|样板对上实物，差着一指宽 x3",
+    "C-00940|把昨天的账补上，数目对上 x3",
+    "C-00339|让我先理那根回纹线头，旁 x3",
+    "C-00961|把昨天的接着做，忘了做到 x3",
+    "C-00969|算上昨天的，一共还欠三件 x3",
+    "C-00034|把光带理到一半，隔壁老许 x3",
+    "C-00976|算盘珠子拨乱了，重来又乱 x3"
+   ],
+   "wasted_calls": 3205
+  },
+  "2026-11-30": {
+   "rows": 1469,
+   "distinct_citizens": 195,
+   "repeated_citizens": 103,
+   "max_repeats": 706,
+   "stuck_same_opening": [
+    "C-00217|到这一步只能停手，等对方 x706",
+    "C-00377|听见有人敲后门，手一停线 x76",
+    "C-00034|把货理到一半，来了个要退 x16",
+    "C-00034|把货理到一半，袖口灌了风 x13",
+    "C-00034|把货理到一半，吴阿凤催电 x12",
+    "C-00034|把货理到一半，阿婆那碗姜 x12",
+    "C-00231|两把一样的尺子，量哪处都 x10",
+    "C-00248|样板对上实物，差着一指宽 x10",
+    "C-00505|有人站在门口喊我名字，我 x9",
+    "C-00081|约好的时间过了，人还没到 x8",
+    "C-00252|门槛那道缝填了三回，还是 x8",
+    "C-00366|把单子递过去，对方看不出 x8",
+    "C-00399|手上沾了灰，捏布料往下滑 x8",
+    "C-00074|线轴换新的，绕出来的圈却 x7",
+    "C-00121|隔壁那边笑了一声，我把话 x7",
+    "C-00119|抱着试试的心思问了句，范 x7",
+    "C-00119|抱着试试的心思问了句，对 x7",
+    "C-00290|数到一半有人打岔，我忘了 x7",
+    "C-00034|把货理到一半，那把尺子又 x7",
+    "C-00035|徒弟问了三遍，我还是没答 x6",
+    "C-00289|手上这件是别人托的，做完 x6",
+    "C-00325|锅底那层糊得厚，铲子刮不 x6",
+    "C-00366|把单据递过去，对方看不出 x6",
+    "C-00126|说到一半我停了，那人也没 x5",
+    "C-00161|给的样和带来的货不一样， x5",
+    "C-00212|答应今天交的，差最后一道 x5",
+    "C-00228|把剩下的活分给两个人做， x5",
+    "C-00327|这一手做熟了，闭着眼也能 x5",
+    "C-00376|标尺上的字花了，看不清刻 x5",
+    "C-00115|把做好的排成一排，看着还 x4",
+    "C-00179|算上昨天的，新纹路还没刻 x4",
+    "C-00267|手上沾了油，捏什么都往下 x4",
+    "C-00298|账翻到第三页，有一栏空着 x4",
+    "C-00409|把去年的样子翻出来比，改 x4",
+    "C-00484|把旧图纸撕开看，里头还卡 x4",
+    "C-00490|纸样摊平了，边角总有一处 x4",
+    "C-00081|约好的时间过了，方亦风还 x3",
+    "C-00034|把货理到一半，单子核得发 x3",
+    "C-00034|把线理到一半，隔壁喊数据 x3",
+    "C-00034|把货理到一半，隔壁小钢炮 x3",
+    "C-00185|这一单做完，要停两天歇手 x3",
+    "C-00292|那信写到一半，笔尖断了， x3",
+    "C-00296|锯条架上去，木心里传出空 x3",
+    "C-00326|这一手做熟了，闭着眼也能 x3",
+    "C-00339|让我先做他那一件，别人往 x3",
+    "C-00371|有人伸手要拿那笔单子，我 x3",
+    "C-00034|把货理到一半，那卷尺又卡 x3",
+    "C-00034|把货理到一半，秤盘边菜叶 x3",
+    "C-00437|换把旧钳子试试，顺手了些 x3",
+    "C-00470|熟客带了生人来，说要照着 x3"
+   ],
+   "wasted_calls": 1274
+  }
+ },
+ "cross_resident_spread": {
+  "2026-11-15": {
+   "rows": 55,
+   "distinct_openings": 23,
+   "repeated_openings": 4,
+   "extra_occurrences": 32,
+   "top": [
+    "这会儿手边最碍事的就是这|6 人",
+    "桌角那点零碎又该理一理了|5 人",
+    "风把塑料布吹得啪啦响，我|4 人",
+    "风把晾绳吹得斜出去，我正|2 人"
+   ]
+  },
+  "2026-11-16": {
+   "rows": 41,
+   "distinct_openings": 32,
+   "repeated_openings": 4,
+   "extra_occurrences": 9,
+   "top": [
+    "风把塑料布吹得啪啦响，我|5 人",
+    "这会儿手边最碍事的就是这|3 人",
+    "风把雨棚掀得直响，我正把|3 人",
+    "风撞在窗玻璃上闷响，我正|2 人"
+   ]
+  },
+  "2026-11-17": {
+   "rows": 299,
+   "distinct_openings": 267,
+   "repeated_openings": 19,
+   "extra_occurrences": 32,
+   "top": [
+    "今天先记一句：雨点没停，|7 人",
+    "今天先记一句：檐下水洼晃|5 人",
+    "今天先记一句：檐下避雨，|4 人",
+    "今天先记一句：风顺着屋檐|3 人",
+    "今天先记一句：檐下雨还在|3 人",
+    "我把手边的作业本往桌角挪|3 人"
+   ]
+  },
+  "2026-11-18": {
+   "rows": 516,
+   "distinct_openings": 336,
+   "repeated_openings": 27,
+   "extra_occurrences": 180,
+   "top": [
+    "今天先记一句：袖口被风灌|66 人",
+    "袖口被风灌得鼓起来，我正|39 人",
+    "今天先记一句：手里那把老|10 人",
+    "凌晨的风大得像有人在推门|9 人",
+    "今天先记一句：手里那把旧|7 人",
+    "凌晨的风刮得纸片满街滚，|6 人"
+   ]
+  },
+  "2026-11-19": {
+   "rows": 369,
+   "distinct_openings": 366,
+   "repeated_openings": 3,
+   "extra_occurrences": 3,
+   "top": [
+    "手里这杆秤又核了一遍，风|2 人",
+    "兜里揣的螺丝刀从头数了一|2 人",
+    "江边的棋摊主蹲在门槛上修|2 人"
+   ]
+  },
+  "2026-11-20": {
+   "rows": 293,
+   "distinct_openings": 285,
+   "repeated_openings": 5,
+   "extra_occurrences": 8,
+   "top": [
+    "我把手边的账本又核了一遍|3 人",
+    "方才还捏着账本又核了一遍|3 人",
+    "才搁下的扳手又核了一遍，|2 人",
+    "才搁下的铁盒又核了一遍，|2 人",
+    "手里这杆秤又核了一遍，风|2 人"
+   ]
+  },
+  "2026-11-21": {
+   "rows": 350,
+   "distinct_openings": 341,
+   "repeated_openings": 5,
+   "extra_occurrences": 9,
+   "top": [
+    "案头这枚铜扣又核了一遍，|5 人",
+    "我把手边的单据从头数了一|2 人",
+    "灯下摊开那秤杆从头数了一|2 人",
+    "搓了搓指节，布角搁在手边|2 人",
+    "刚才那秤盘从头数了一遍，|2 人"
+   ]
+  },
+  "2026-11-22": {
+   "rows": 390,
+   "distinct_openings": 369,
+   "repeated_openings": 13,
+   "extra_occurrences": 21,
+   "top": [
+    "灯下摊开那图纸又核了一遍|4 人",
+    "我把手边的线轴理了理，风|3 人",
+    "方才还捏着旧账本归了归位|2 人",
+    "手边那账本从头数了一遍，|2 人",
+    "才搁下的旧账本又核了一遍|2 人",
+    "刚把工具箱从头数了一遍，|2 人"
+   ]
+  },
+  "2026-11-23": {
+   "rows": 136,
+   "distinct_openings": 133,
+   "repeated_openings": 3,
+   "extra_occurrences": 3,
+   "top": [
+    "灯下摊开那图纸又核了一遍|2 人",
+    "刚才那秤杆从头数了一遍，|2 人",
+    "灯下摊开那图纸理顺了些，|2 人"
+   ]
+  },
+  "2026-11-24": {
+   "rows": 129,
+   "distinct_openings": 97,
+   "repeated_openings": 3,
+   "extra_occurrences": 32,
+   "top": [
+    "刚才那铁盒往边上挪了挪，|2 人",
+    "兜里揣的铜扣从头数了一遍|2 人",
+    "方才还捏着扳手从头数了一|2 人"
+   ]
+  },
+  "2026-11-25": {
+   "rows": 487,
+   "distinct_openings": 454,
+   "repeated_openings": 12,
+   "extra_occurrences": 33,
+   "top": [
+    "我把手边的账本往桌角挪了|7 人",
+    "我把手边的铜扣往案角推了|5 人",
+    "案头这铁盒往边上挪了挪，|4 人",
+    "方才还捏着秤杆又核了一遍|3 人",
+    "这会儿手里线轴过了一遍手|2 人",
+    "灯下摊开线轴又核了一遍，|2 人"
+   ]
+  },
+  "2026-11-26": {
+   "rows": 624,
+   "distinct_openings": 442,
+   "repeated_openings": 11,
+   "extra_occurrences": 182,
+   "top": [
+    "把样锥递过去，对方说齿口|8 人",
+    "把旧线轴拆开看，里头还有|7 人",
+    "把旧尺拆开看，里头还有一|5 人",
+    "到这一步只能停手，等对方|2 人",
+    "一声招呼把我叫起来，手里|2 人",
+    "轮到我把线轴从头数了一遍|2 人"
+   ]
+  },
+  "2026-11-27": {
+   "rows": 3728,
+   "distinct_openings": 470,
+   "repeated_openings": 48,
+   "extra_occurrences": 3258,
+   "top": [
+    "把整摊事在心里过一遍，还|7 人",
+    "到这一步只能停手，等对方|5 人",
+    "这一手做熟了，闭着眼也能|4 人",
+    "熟客带了生人来，说要照着|4 人",
+    "电线绕了两圈，还是接不上|4 人",
+    "胶带撕得不利索，边上一溜|4 人"
+   ]
+  },
+  "2026-11-28": {
+   "rows": 3794,
+   "distinct_openings": 650,
+   "repeated_openings": 43,
+   "extra_occurrences": 3144,
+   "top": [
+    "隔壁那边笑了一声，我把话|7 人",
+    "熟客带了生人来，说要照着|6 人",
+    "这一手做熟了，闭着眼也能|5 人",
+    "把整摊事在心里过一遍，还|4 人",
+    "试做一件小的，看看手艺退|4 人",
+    "尺子压在布上，量出来差着|4 人"
+   ]
+  },
+  "2026-11-29": {
+   "rows": 3543,
+   "distinct_openings": 868,
+   "repeated_openings": 69,
+   "extra_occurrences": 2675,
+   "top": [
+    "换把旧钳子试试，顺手了些|9 人",
+    "熟客带了生人来，说要照着|6 人",
+    "隔壁那边笑了一声，我把话|6 人",
+    "换把新钳子试试，顺手了些|6 人",
+    "把整摊事在心里过一遍，还|5 人",
+    "把昨天的账补上，数目对上|5 人"
+   ]
+  },
+  "2026-11-30": {
+   "rows": 1469,
+   "distinct_openings": 357,
+   "repeated_openings": 37,
+   "extra_occurrences": 1112,
+   "top": [
+    "算盘珠子拨乱了，重来又乱|6 人",
+    "样板对上实物，差着一指宽|5 人",
+    "熟客带了生人来，说要照着|4 人",
+    "到这一步只能停手，等对方|3 人",
+    "这一手做熟了，闭着眼也能|3 人",
+    "账翻到第三页，有一栏空着|3 人"
+   ]
+  }
+ },
+ "rolling_windows": [
+  {
+   "window_hours": 24,
+   "as_of": "2026-11-30 10:14:31",
+   "rows": 3706,
+   "openings": 738,
+   "multi_openings": 179,
+   "cross_cid_openings": 68,
+   "wasted_calls": 2968,
+   "waste_ratio": 0.8009,
+   "top": [
+    {
+     "opening12": "到这一步只能停手，等对方",
+     "calls": 781,
+     "cids": 4,
+     "cid_head": [
+      "C-00217",
+      "C-00353",
+      "C-00974",
+      "C-02256"
+     ]
+    },
+    {
+     "opening12": "熟客带了生人来，说要照着",
+     "calls": 629,
+     "cids": 8,
+     "cid_head": [
+      "C-00346",
+      "C-00470",
+      "C-00661",
+      "C-00717",
+      "C-00929",
+      "C-00987"
+     ]
+    },
+    {
+     "opening12": "两把一样的尺子，量哪处都",
+     "calls": 559,
+     "cids": 4,
+     "cid_head": [
+      "C-00127",
+      "C-00231",
+      "C-00336",
+      "C-00537"
+     ]
+    },
+    {
+     "opening12": "把整摊事在心里过一遍，还",
+     "calls": 136,
+     "cids": 4,
+     "cid_head": [
+      "C-00072",
+      "C-00699",
+      "C-00783",
+      "C-00942"
+     ]
+    },
+    {
+     "opening12": "听见有人敲后门，手一停线",
+     "calls": 84,
+     "cids": 3,
+     "cid_head": [
+      "C-00377",
+      "C-00990",
+      "C-02664"
+     ]
+    },
+    {
+     "opening12": "把账本合上，还有一件没入",
+     "calls": 50,
+     "cids": 5,
+     "cid_head": [
+      "C-00091",
+      "C-00897",
+      "C-00923",
+      "C-00958",
+      "C-08832"
+     ]
+    },
+    {
+     "opening12": "把昨天的接着做，忘了做到",
+     "calls": 41,
+     "cids": 2,
+     "cid_head": [
+      "C-00868",
+      "C-00961"
+     ]
+    },
+    {
+     "opening12": "两把一样的尺，量哪处都不",
+     "calls": 33,
+     "cids": 2,
+     "cid_head": [
+      "C-00336",
+      "C-00537"
+     ]
+    },
+    {
+     "opening12": "隔壁那边笑了一声，我把话",
+     "calls": 32,
+     "cids": 6,
+     "cid_head": [
+      "C-00121",
+      "C-00575",
+      "C-00825",
+      "C-00838",
+      "C-00859",
+      "C-01824"
+     ]
+    },
+    {
+     "opening12": "油壶见了底，滴半天才一滴",
+     "calls": 29,
+     "cids": 4,
+     "cid_head": [
+      "C-00861",
+      "C-00966",
+      "C-05712",
+      "C-06096"
+     ]
+    }
+   ]
+  },
+  {
+   "window_hours": 12,
+   "as_of": "2026-11-30 10:14:31",
+   "rows": 1782,
+   "openings": 423,
+   "multi_openings": 119,
+   "cross_cid_openings": 43,
+   "wasted_calls": 1359,
+   "waste_ratio": 0.7626,
+   "top": [
+    {
+     "opening12": "到这一步只能停手，等对方",
+     "calls": 776,
+     "cids": 4,
+     "cid_head": [
+      "C-00217",
+      "C-00353",
+      "C-00974",
+      "C-02256"
+     ]
+    },
+    {
+     "opening12": "听见有人敲后门，手一停线",
+     "calls": 84,
+     "cids": 3,
+     "cid_head": [
+      "C-00377",
+      "C-00990",
+      "C-02664"
+     ]
+    },
+    {
+     "opening12": "两把一样的尺子，量哪处都",
+     "calls": 77,
+     "cids": 3,
+     "cid_head": [
+      "C-00127",
+      "C-00231",
+      "C-00537"
+     ]
+    },
+    {
+     "opening12": "熟客带了生人来，说要照着",
+     "calls": 39,
+     "cids": 5,
+     "cid_head": [
+      "C-00346",
+      "C-00470",
+      "C-00987",
+      "C-09696",
+      "C-09816"
+     ]
+    },
+    {
+     "opening12": "把货理到一半，来了个要退",
+     "calls": 16,
+     "cids": 1,
+     "cid_head": [
+      "C-00034"
+     ]
+    },
+    {
+     "opening12": "样板对上实物，差着一指宽",
+     "calls": 15,
+     "cids": 5,
+     "cid_head": [
+      "C-00248",
+      "C-00414",
+      "C-00449",
+      "C-00936",
+      "C-01296"
+     ]
+    },
+    {
+     "opening12": "把账本合上，还有一件没入",
+     "calls": 14,
+     "cids": 3,
+     "cid_head": [
+      "C-00091",
+      "C-00958",
+      "C-08832"
+     ]
+    },
+    {
+     "opening12": "把单子递过去，对方看不出",
+     "calls": 13,
+     "cids": 1,
+     "cid_head": [
+      "C-00366"
+     ]
+    },
+    {
+     "opening12": "把整摊事在心里过一遍，还",
+     "calls": 13,
+     "cids": 2,
+     "cid_head": [
+      "C-00072",
+      "C-00942"
+     ]
+    },
+    {
+     "opening12": "把货理到一半，袖口灌了风",
+     "calls": 13,
+     "cids": 1,
+     "cid_head": [
+      "C-00034"
+     ]
+    }
+   ]
+  }
+ ],
+ "daily_trend": [
+  {
+   "day": "2026-11-15",
+   "rows": 55,
+   "openings": 23,
+   "multi_openings": 4,
+   "cross_cid_openings": 4,
+   "wasted_calls": 32,
+   "waste_ratio": 0.5818,
+   "top": [
+    {
+     "opening12": "这会儿手边最碍事的就是这",
+     "calls": 21,
+     "cids": 6,
+     "cid_head": [
+      "C-03117",
+      "C-03228",
+      "C-03258",
+      "C-03314",
+      "C-03353",
+      "C-03449"
+     ]
+    },
+    {
+     "opening12": "风把塑料布吹得啪啦响，我",
+     "calls": 6,
+     "cids": 4,
+     "cid_head": [
+      "C-03193",
+      "C-03224",
+      "C-03317",
+      "C-03379"
+     ]
+    },
+    {
+     "opening12": "桌角那点零碎又该理一理了",
+     "calls": 5,
+     "cids": 5,
+     "cid_head": [
+      "C-03419",
+      "C-03426",
+      "C-03469",
+      "C-03525",
+      "C-03533"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-16",
+   "rows": 41,
+   "openings": 32,
+   "multi_openings": 4,
+   "cross_cid_openings": 4,
+   "wasted_calls": 9,
+   "waste_ratio": 0.2195,
+   "top": [
+    {
+     "opening12": "风把塑料布吹得啪啦响，我",
+     "calls": 5,
+     "cids": 5,
+     "cid_head": [
+      "C-03440",
+      "C-03595",
+      "C-03695",
+      "C-03790",
+      "C-03937"
+     ]
+    },
+    {
+     "opening12": "这会儿手边最碍事的就是这",
+     "calls": 3,
+     "cids": 3,
+     "cid_head": [
+      "C-03598",
+      "C-03732",
+      "C-03788"
+     ]
+    },
+    {
+     "opening12": "风把雨棚掀得直响，我正把",
+     "calls": 3,
+     "cids": 3,
+     "cid_head": [
+      "C-03642",
+      "C-03689",
+      "C-03781"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-17",
+   "rows": 299,
+   "openings": 267,
+   "multi_openings": 19,
+   "cross_cid_openings": 19,
+   "wasted_calls": 32,
+   "waste_ratio": 0.107,
+   "top": [
+    {
+     "opening12": "今天先记一句：雨点没停，",
+     "calls": 7,
+     "cids": 7,
+     "cid_head": [
+      "C-05364",
+      "C-05400",
+      "C-05432",
+      "C-05496",
+      "C-05520",
+      "C-05528"
+     ]
+    },
+    {
+     "opening12": "今天先记一句：檐下水洼晃",
+     "calls": 5,
+     "cids": 5,
+     "cid_head": [
+      "C-04908",
+      "C-04949",
+      "C-04956",
+      "C-04986",
+      "C-05092"
+     ]
+    },
+    {
+     "opening12": "今天先记一句：檐下避雨，",
+     "calls": 4,
+     "cids": 4,
+     "cid_head": [
+      "C-05042",
+      "C-05133",
+      "C-05163",
+      "C-05224"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-18",
+   "rows": 516,
+   "openings": 336,
+   "multi_openings": 27,
+   "cross_cid_openings": 27,
+   "wasted_calls": 180,
+   "waste_ratio": 0.3488,
+   "top": [
+    {
+     "opening12": "今天先记一句：袖口被风灌",
+     "calls": 66,
+     "cids": 66,
+     "cid_head": [
+      "C-07077",
+      "C-07080",
+      "C-07087",
+      "C-07090",
+      "C-07094",
+      "C-07105"
+     ]
+    },
+    {
+     "opening12": "袖口被风灌得鼓起来，我正",
+     "calls": 40,
+     "cids": 39,
+     "cid_head": [
+      "C-06882",
+      "C-06888",
+      "C-06903",
+      "C-06911",
+      "C-06918",
+      "C-06923"
+     ]
+    },
+    {
+     "opening12": "今天先记一句：手里那把老",
+     "calls": 10,
+     "cids": 10,
+     "cid_head": [
+      "C-06836",
+      "C-06840",
+      "C-06889",
+      "C-06956",
+      "C-06977",
+      "C-06989"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-19",
+   "rows": 369,
+   "openings": 366,
+   "multi_openings": 3,
+   "cross_cid_openings": 3,
+   "wasted_calls": 3,
+   "waste_ratio": 0.0081,
+   "top": [
+    {
+     "opening12": "兜里揣的螺丝刀从头数了一",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-04788",
+      "C-08701"
+     ]
+    },
+    {
+     "opening12": "手里这杆秤又核了一遍，风",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-00571",
+      "C-03046"
+     ]
+    },
+    {
+     "opening12": "江边的棋摊主蹲在门槛上修",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-01133",
+      "C-01517"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-20",
+   "rows": 293,
+   "openings": 285,
+   "multi_openings": 6,
+   "cross_cid_openings": 5,
+   "wasted_calls": 8,
+   "waste_ratio": 0.0273,
+   "top": [
+    {
+     "opening12": "我把手边的账本又核了一遍",
+     "calls": 3,
+     "cids": 3,
+     "cid_head": [
+      "C-00467",
+      "C-00913",
+      "C-07988"
+     ]
+    },
+    {
+     "opening12": "方才还捏着账本又核了一遍",
+     "calls": 3,
+     "cids": 3,
+     "cid_head": [
+      "C-02432",
+      "C-04110",
+      "C-06863"
+     ]
+    },
+    {
+     "opening12": "手里第三块中继的光标在暗",
+     "calls": 2,
+     "cids": 1,
+     "cid_head": [
+      "C-09255"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-21",
+   "rows": 350,
+   "openings": 341,
+   "multi_openings": 5,
+   "cross_cid_openings": 5,
+   "wasted_calls": 9,
+   "waste_ratio": 0.0257,
+   "top": [
+    {
+     "opening12": "案头这枚铜扣又核了一遍，",
+     "calls": 5,
+     "cids": 5,
+     "cid_head": [
+      "C-00041",
+      "C-00046",
+      "C-00082",
+      "C-00085",
+      "C-00201"
+     ]
+    },
+    {
+     "opening12": "我把手边的单据从头数了一",
+     "calls": 3,
+     "cids": 2,
+     "cid_head": [
+      "C-05597",
+      "C-06619"
+     ]
+    },
+    {
+     "opening12": "刚才那秤盘从头数了一遍，",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-00494",
+      "C-03267"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-22",
+   "rows": 390,
+   "openings": 369,
+   "multi_openings": 15,
+   "cross_cid_openings": 13,
+   "wasted_calls": 21,
+   "waste_ratio": 0.0538,
+   "top": [
+    {
+     "opening12": "灯下摊开那图纸又核了一遍",
+     "calls": 4,
+     "cids": 4,
+     "cid_head": [
+      "C-00092",
+      "C-00135",
+      "C-00231",
+      "C-01188"
+     ]
+    },
+    {
+     "opening12": "我把手边的线轴理了理，风",
+     "calls": 3,
+     "cids": 3,
+     "cid_head": [
+      "C-00080",
+      "C-00270",
+      "C-00341"
+     ]
+    },
+    {
+     "opening12": "手边那账本从头数了一遍，",
+     "calls": 3,
+     "cids": 2,
+     "cid_head": [
+      "C-00038",
+      "C-00123"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-23",
+   "rows": 136,
+   "openings": 133,
+   "multi_openings": 3,
+   "cross_cid_openings": 3,
+   "wasted_calls": 3,
+   "waste_ratio": 0.0221,
+   "top": [
+    {
+     "opening12": "刚才那秤杆从头数了一遍，",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-00046",
+      "C-00082"
+     ]
+    },
+    {
+     "opening12": "灯下摊开那图纸又核了一遍",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-00223",
+      "C-01453"
+     ]
+    },
+    {
+     "opening12": "灯下摊开那图纸理顺了些，",
+     "calls": 2,
+     "cids": 2,
+     "cid_head": [
+      "C-00048",
+      "C-00201"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-24",
+   "rows": 129,
+   "openings": 97,
+   "multi_openings": 9,
+   "cross_cid_openings": 3,
+   "wasted_calls": 32,
+   "waste_ratio": 0.2481,
+   "top": [
+    {
+     "opening12": "边角料还没清，秤盘从头数",
+     "calls": 9,
+     "cids": 1,
+     "cid_head": [
+      "C-06301"
+     ]
+    },
+    {
+     "opening12": "兜里揣的铜扣从头数了一遍",
+     "calls": 8,
+     "cids": 2,
+     "cid_head": [
+      "C-05297",
+      "C-08023"
+     ]
+    },
+    {
+     "opening12": "刚才那铁盒往边上挪了挪，",
+     "calls": 8,
+     "cids": 2,
+     "cid_head": [
+      "C-04192",
+      "C-08017"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-25",
+   "rows": 487,
+   "openings": 454,
+   "multi_openings": 17,
+   "cross_cid_openings": 12,
+   "wasted_calls": 33,
+   "waste_ratio": 0.0678,
+   "top": [
+    {
+     "opening12": "我把手边的账本往桌角挪了",
+     "calls": 9,
+     "cids": 7,
+     "cid_head": [
+      "C-00312",
+      "C-00336",
+      "C-00537",
+      "C-01318",
+      "C-02344",
+      "C-06352"
+     ]
+    },
+    {
+     "opening12": "我把手边的铜扣往案角推了",
+     "calls": 5,
+     "cids": 5,
+     "cid_head": [
+      "C-00110",
+      "C-01048",
+      "C-02968",
+      "C-04073",
+      "C-08780"
+     ]
+    },
+    {
+     "opening12": "方才还捏着秤杆又核了一遍",
+     "calls": 4,
+     "cids": 3,
+     "cid_head": [
+      "C-00445",
+      "C-04637",
+      "C-06900"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-26",
+   "rows": 624,
+   "openings": 442,
+   "multi_openings": 43,
+   "cross_cid_openings": 11,
+   "wasted_calls": 182,
+   "waste_ratio": 0.2917,
+   "top": [
+    {
+     "opening12": "剩下的零头收进盒里，留着",
+     "calls": 72,
+     "cids": 1,
+     "cid_head": [
+      "C-01846"
+     ]
+    },
+    {
+     "opening12": "把样锥递过去，对方说齿口",
+     "calls": 12,
+     "cids": 8,
+     "cid_head": [
+      "C-00110",
+      "C-00217",
+      "C-00302",
+      "C-00537",
+      "C-01655",
+      "C-01695"
+     ]
+    },
+    {
+     "opening12": "换把尺子磨匀齿口，顺手了",
+     "calls": 11,
+     "cids": 1,
+     "cid_head": [
+      "C-00537"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-27",
+   "rows": 3728,
+   "openings": 470,
+   "multi_openings": 121,
+   "cross_cid_openings": 48,
+   "wasted_calls": 3258,
+   "waste_ratio": 0.8739,
+   "top": [
+    {
+     "opening12": "到这一步只能停手，等对方",
+     "calls": 1007,
+     "cids": 5,
+     "cid_head": [
+      "C-00217",
+      "C-00353",
+      "C-00417",
+      "C-00521",
+      "C-00638"
+     ]
+    },
+    {
+     "opening12": "把整摊事在心里过一遍，还",
+     "calls": 951,
+     "cids": 7,
+     "cid_head": [
+      "C-00111",
+      "C-00238",
+      "C-00241",
+      "C-00447",
+      "C-00579",
+      "C-00699"
+     ]
+    },
+    {
+     "opening12": "两把磨匀的尺子，量哪处都",
+     "calls": 213,
+     "cids": 1,
+     "cid_head": [
+      "C-00537"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-28",
+   "rows": 3794,
+   "openings": 650,
+   "multi_openings": 128,
+   "cross_cid_openings": 43,
+   "wasted_calls": 3144,
+   "waste_ratio": 0.8287,
+   "top": [
+    {
+     "opening12": "账翻到第三页，有一栏空着",
+     "calls": 872,
+     "cids": 1,
+     "cid_head": [
+      "C-00352"
+     ]
+    },
+    {
+     "opening12": "把整摊事在心里过一遍，还",
+     "calls": 826,
+     "cids": 4,
+     "cid_head": [
+      "C-00241",
+      "C-00447",
+      "C-00579",
+      "C-00699"
+     ]
+    },
+    {
+     "opening12": "两把一样的尺子，量哪处都",
+     "calls": 357,
+     "cids": 1,
+     "cid_head": [
+      "C-00537"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-29",
+   "rows": 3543,
+   "openings": 868,
+   "multi_openings": 189,
+   "cross_cid_openings": 69,
+   "wasted_calls": 2675,
+   "waste_ratio": 0.755,
+   "top": [
+    {
+     "opening12": "熟客带了生人来，说要照着",
+     "calls": 630,
+     "cids": 6,
+     "cid_head": [
+      "C-00346",
+      "C-00470",
+      "C-00661",
+      "C-00717",
+      "C-00929",
+      "C-00987"
+     ]
+    },
+    {
+     "opening12": "两把一样的尺子，量哪处都",
+     "calls": 624,
+     "cids": 2,
+     "cid_head": [
+      "C-00336",
+      "C-00537"
+     ]
+    },
+    {
+     "opening12": "试做一件小的，看看手艺退",
+     "calls": 253,
+     "cids": 3,
+     "cid_head": [
+      "C-00316",
+      "C-00899",
+      "C-02688"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2026-11-30",
+   "rows": 1469,
+   "openings": 357,
+   "multi_openings": 103,
+   "cross_cid_openings": 37,
+   "wasted_calls": 1112,
+   "waste_ratio": 0.757,
+   "top": [
+    {
+     "opening12": "到这一步只能停手，等对方",
+     "calls": 708,
+     "cids": 3,
+     "cid_head": [
+      "C-00217",
+      "C-00353",
+      "C-02256"
+     ]
+    },
+    {
+     "opening12": "听见有人敲后门，手一停线",
+     "calls": 77,
+     "cids": 2,
+     "cid_head": [
+      "C-00377",
+      "C-02664"
+     ]
+    },
+    {
+     "opening12": "把货理到一半，来了个要退",
+     "calls": 16,
+     "cids": 1,
+     "cid_head": [
+      "C-00034"
+     ]
+    }
+   ]
+  }
+ ],
+ "active_bans": [
+  {
+   "opening12": "把整摊事在心里过一遍，还",
+   "last_refused": "2026-11-29 22:24",
+   "expires": "2026-11-30 10:24",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "两把一样的尺，量哪处都不",
+   "last_refused": "2026-11-29 22:56",
+   "expires": "2026-11-30 10:56",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "到这一步只能停手，等对方",
+   "last_refused": "2026-11-29 23:10",
+   "expires": "2026-11-30 11:10",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "算盘珠子拨乱了，重来又乱",
+   "last_refused": "2026-11-29 23:23",
+   "expires": "2026-11-30 11:23",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "听见有人敲后门，手一停线",
+   "last_refused": "2026-11-29 23:59",
+   "expires": "2026-11-30 11:59",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "把线轴往手心里一送，他接",
+   "last_refused": "2026-11-30 00:19",
+   "expires": "2026-11-30 12:19",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "把新罩接口递过去，他接了",
+   "last_refused": "2026-11-30 00:19",
+   "expires": "2026-11-30 12:19",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "把东西往对方手里一递，他",
+   "last_refused": "2026-11-30 00:20",
+   "expires": "2026-11-30 12:20",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "隔壁那边笑了一声，我把话",
+   "last_refused": "2026-11-30 01:30",
+   "expires": "2026-11-30 13:30",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "算上昨天的，那把旧锉刀还",
+   "last_refused": "2026-11-30 02:29",
+   "expires": "2026-11-30 14:29",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "有人送来件旧的线轴，说凑",
+   "last_refused": "2026-11-30 03:45",
+   "expires": "2026-11-30 15:45",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "这一手做熟了，闭着眼也能",
+   "last_refused": "2026-11-30 04:27",
+   "expires": "2026-11-30 16:27",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "夹子夹不住，料子一松就滑",
+   "last_refused": "2026-11-30 04:40",
+   "expires": "2026-11-30 16:40",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "给的样和带来的货不一样，",
+   "last_refused": "2026-11-30 05:59",
+   "expires": "2026-11-30 17:59",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "布头接成一长条，接头处总",
+   "last_refused": "2026-11-30 06:40",
+   "expires": "2026-11-30 18:40",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "借出去的东西还回来，缺了",
+   "last_refused": "2026-11-30 08:23",
+   "expires": "2026-11-30 20:23",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "有人站在门口喊我名字，我",
+   "last_refused": "2026-11-30 09:40",
+   "expires": "2026-11-30 21:40",
+   "ban_hours": 12
+  },
+  {
+   "opening12": "把旧织机拆开看，里头还有",
+   "last_refused": "2026-11-30 09:54",
+   "expires": "2026-11-30 21:54",
+   "ban_hours": 12
+  }
+ ]
+}

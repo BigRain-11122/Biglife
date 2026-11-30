@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """城市日常面生成器（确定性·零 LLM·幂等）
 
-读 census/export/citizen-behavior.jsonl + citizen-needs.jsonl + citizens-light.jsonl，
-产出 census/export/city-life.html：此刻全城在做什么 / 四轴需求 / 好奇缺口 / 怪癖横截面 / 可见面。
-数据内嵌为聚合与抽样，单文件零依赖，可离线打开。
+读 census/export/citizen-behavior.jsonl + citizen-needs.jsonl + citizens-light.jsonl
++ citizen-initiatives.jsonl（agency v0 当日意向），
+产出 census/export/city-life.html：此刻全城在做什么 / 四轴需求 / 好奇缺口 / 怪癖横截面 /
+可见面 / 今日意向。数据内嵌为聚合与抽样，单文件零依赖，可离线打开。
 
 用法: python -X utf8 Tools/build_city_life.py
 """
@@ -17,7 +18,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXP = os.path.join(ROOT, "census", "export")
 BEH = os.path.join(EXP, "citizen-behavior.jsonl")
 NEED = os.path.join(EXP, "citizen-needs.jsonl")
+INIT = os.path.join(EXP, "citizen-initiatives.jsonl")
 LIGHT = os.path.join(EXP, "citizens-light.jsonl")
+SLOG = os.path.join(ROOT, "cognition", "surprise-log.jsonl")
+ICHAT = os.path.join(ROOT, "cognition", "interchat-ledger.jsonl")
 OUT = os.path.join(EXP, "city-life.html")
 
 STATE_CN = {
@@ -30,6 +34,23 @@ STATE_CN = {
 NEED_CN = {"anwen": "安稳", "shengji": "生计", "shejiao": "社交", "haoqi": "好奇"}
 QUIRK_CN = {"slow": "慢性子", "umbrella": "随身带伞", "night_run": "夜跑习惯"}
 SAMPLE_N = 30
+NEWEST_N = 6
+
+
+def spread_sample(rows, n=SAMPLE_N, newest=NEWEST_N):
+    """Deterministic population-wide sample: stride over the id-sorted list plus
+    the newest ids. Plain [:n] froze the sample on the oldest residents, so the
+    growth edge never appeared as the city grew."""
+    rows = sorted(rows, key=lambda r: r["id"])
+    if len(rows) <= n:
+        return rows
+    tail = rows[-newest:] if newest else []
+    room = n - len(tail)
+    step = len(rows) / float(room)
+    picked = {r["id"]: r for r in (rows[int(i * step)] for i in range(room))}
+    for r in tail:
+        picked[r["id"]] = r
+    return [picked[k] for k in sorted(picked)][:n]
 
 
 def load_jsonl(path):
@@ -75,10 +96,12 @@ def main():
     beh = load_jsonl(BEH)
     need = load_jsonl(NEED)
     light = load_jsonl(LIGHT)
+    init = load_jsonl(INIT) if os.path.exists(INIT) else []
+    slog = load_jsonl(SLOG) if os.path.exists(SLOG) else []
+    ichat = load_jsonl(ICHAT) if os.path.exists(ICHAT) else []
 
     total = len(beh)
     who = {r["id"]: r for r in light}
-    need_by = {r["id"]: r for r in need}
 
     state_cnt = collections.Counter(r["state"] for r in beh)
     state_slots = collections.defaultdict(collections.Counter)
@@ -103,8 +126,8 @@ def main():
     crash_by_district = collections.Counter(district_of(r["id"]) for r in crash_rows)
     visible_by_district = collections.Counter(district_of(r["id"]) for r in visible_rows)
 
-    # 抽样：稳定排序（按编号），避免每轮变动
-    crash_sample = sorted(crash_rows, key=lambda r: r["id"])[:SAMPLE_N]
+    # 抽样：确定性全域跨步（含最新席），避免样本冻结在最早编号
+    crash_sample = spread_sample(crash_rows)
     crash_sample_html = "\n".join(
         person_line(
             (who.get(r["id"]) or {}).get("name", r["id"]),
@@ -117,9 +140,32 @@ def main():
         for r in crash_sample
     )
 
+    # 惊奇曲线（cognition/surprise-log.jsonl·FEP-lite 确定性派生）
+    slog_recent = sorted(slog, key=lambda r: r["date"])[-14:]
+    slog_max = max([r.get("day_max") or 0 for r in slog_recent] or [0]) or 1
+    slog_rows = "\n".join(
+        '<div class="row"><span class="lab">%s</span>'
+        '<span class="track"><i style="width:%.1f%%"></i></span>'
+        '<span class="num">%d 惊奇 · %d 事件</span></div>'
+        % (html.escape(r["date"][5:]), (r.get("day_max") or 0) / float(slog_max) * 100,
+           r.get("day_max") or 0, len(r.get("events") or []))
+        for r in slog_recent
+    ) or '<div class="sub">惊奇面暂无数据。</div>'
+
+    # 互聊台账（cognition/interchat-ledger.jsonl·append-only 派生）
+    ichat_kind = collections.Counter(r.get("kind") for r in ichat)
+    ichat_recent = ichat[-6:]
+    ichat_html = "\n".join(
+        '<li><b>%s</b><span class="d">%s</span><span class="x">%s</span></li>'
+        % (html.escape(str(r.get("date") or "")),
+           html.escape(str((r.get("participants") or ["—"])[0])),
+           html.escape((r.get("text") or "—")[:90]))
+        for r in reversed(ichat_recent)
+    ) or '<li><span class="x">互聊台账暂无数据。</span></li>'
+
     quirk_blocks = []
     for q in ("slow", "umbrella", "night_run"):
-        rows = sorted((r for r in beh if r.get("quirk") == q), key=lambda r: r["id"])[:5]
+        rows = spread_sample((r for r in beh if r.get("quirk") == q), n=5, newest=2)
         items = "\n".join(
             person_line(
                 (who.get(r["id"]) or {}).get("name", r["id"]),
@@ -151,6 +197,20 @@ def main():
     visible_pct = len(visible_rows) / total * 100 if total else 0
     axis_label = [NEED_CN.get(k, k) for k, _ in axis_sum.most_common()]
     silent_axes = [NEED_CN[k] for k in ("anwen", "shengji", "shejiao", "haoqi") if axis_sum.get(k, 0) == 0]
+
+    # 今日意向（agency v0·确定性派生）：top 轴分布 + 稳定抽样
+    init_active = [r for r in init if (r.get("initiatives") or []) and not r.get("blocked")]
+    init_top = collections.Counter(r.get("top") or "—" for r in init_active)
+    init_sample = spread_sample(init_active)
+    init_sample_html = "\n".join(
+        person_line(
+            (who.get(r["id"]) or {}).get("name", r["id"]),
+            district_of(r["id"]),
+            "｜".join(r["initiatives"]),
+        )
+        for r in init_sample
+    )
+    init_date = init[0].get("date") if init else "—"
 
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -219,11 +279,28 @@ li .x{{color:#a9b6c4}}
 <div class="sub">共 {len(visible_rows)} 人此刻落在他人视野里，是城市最先被看见的那一层。</div>
 {bar(visible_by_district.most_common(), len(visible_rows))}
 
-<h2>六 · 读法说明</h2>
+<h2>六 · 今日居民意向</h2>
+<div class="sub">意向日期 {html.escape(str(init_date))} · 有自发念头的居民 {len(init_active)} 人（agency v0 确定性派生·零 LLM）· 按主导需求轴分布如下，抽样 {len(init_sample)} 位（按编号稳定排序）。</div>
+{bar([(NEED_CN.get(k, k), c) for k, c in init_top.most_common()], len(init_active)) if init_active else '<div class="sub">今日意向面暂无数据。</div>'}
+<ul style="margin-top:14px">
+{init_sample_html}
+</ul>
+
+<h2>七 · 城市惊奇与互聊</h2>
+<div class="sub">惊奇度 = FEP-lite 确定性派生（同类事件首次出现 3 / 罕见 2 / 少现 1 / 常见 0），近 {len(slog_recent)} 天曲线如下。</div>
+{slog_rows}
+<div class="sub" style="margin-top:10px">互聊台账 {len(ichat)} 条（相遇互引 {ichat_kind.get("meet_ring", 0)} · 流言跳 {ichat_kind.get("rumor_hop", 0)}），最近 6 条原文：</div>
+<ul style="margin-top:10px">
+{ichat_html}
+</ul>
+
+<h2>八 · 读法说明</h2>
 <div class="note">
 <p><b>这不是个体实时状态。</b>behavior / needs 为启发式生成档（v=1），全城共享同一时段快照（{html.escape(ctx)}），说话的是分布，不是某位居民此刻真的站在哪里。</p>
 <p>抽样只为展示样式，按居民编号稳定排序取前 {SAMPLE_N} 位，不代表缺口最重的人。</p>
 <p>社交轴（shejiao）当前累计为 0，属行为模型覆盖缺口，已如实标注，不作成片结论引用。</p>
+<p>第六节「今日意向」是<b>计划，不是事实</b>：agency v0 由「需求轴×居民种子」确定性派生（同人同日同句），不代表当天真的做成；不得当作 [锚] 证据引用。</p>
+<p>第七节「惊奇」是<b>城市聚合面的稀有度</b>，不是某位居民的感受；互聊台账为卡面原文派生（append-only·荣誉席恒排除），仅供素材调用。</p>
 </div>
 
 <div class="foot">BigLife · 城市日常面 · 确定性生成（零 LLM） · 全部数据 offline 内嵌</div>

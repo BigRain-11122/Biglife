@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>硅基城市 · BigLife 实时</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0c14;
+               font-family: "Microsoft YaHei", sans-serif; }
+  #hud { position: fixed; top: 12px; left: 14px; color: #cfe3ff; font-size: 13px;
+         line-height: 1.6; text-shadow: 0 1px 2px #000; pointer-events: none; }
+  #hud b { color: #ffd166; }
+  #tip { position: fixed; bottom: 16px; right: 16px; max-width: 340px; color: #e8f1ff;
+         background: rgba(8,10,20,.82); border: 1px solid #2a3a5a; border-radius: 8px;
+         padding: 10px 12px; font-size: 12.5px; line-height: 1.55; display: none; }
+  #tip .nm { color: #ffd166; font-weight: 600; }
+  #legend { position: fixed; bottom: 16px; left: 16px; color: #9db4d8; font-size: 12px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 5px 0 0; vertical-align: -1px; }
+</style>
+</head>
+<body><!--bl-nav:index--><div style="position:fixed;left:12px;top:12px;z-index:9999"><a href="index.html" style="display:inline-block;padding:5px 10px;background:rgba(20,24,30,.86);border:1px solid #303740;border-radius:4px;color:#c8a06a;font:12px/1 'Songti SC',Georgia,serif;text-decoration:none">← 产物目录</a></div>
+<div id="hud">硅基城市加载中…</div>
+<div id="legend"></div>
+<div id="tip"></div>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const HUD = document.getElementById('hud');
+const TIP = document.getElementById('tip');
+const LEG = document.getElementById('legend');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0c14);
+scene.fog = new THREE.Fog(0x0a0c14, 160, 420);
+
+const camera = new THREE.PerspectiveCamera(52, innerWidth/innerHeight, 0.1, 900);
+camera.position.set(0, 130, 190);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8899bb, 0.9));
+const key = new THREE.DirectionalLight(0xfff2dd, 1.1);
+key.position.set(80, 160, 60);
+scene.add(key);
+
+// 地面：网格平原
+const grid = new THREE.GridHelper(460, 46, 0x1c2740, 0x131b2c);
+grid.position.y = 0;
+scene.add(grid);
+
+const ZONE_COLOR = { gaming: 0xff8c5c, quant: 0x4c9aff, social: 0x9d7bff, meta: 0xffd166 };
+let lightsPts = null, flightLines = [], viz = null, samplesBy = {};
+
+async function load() {
+  const r = await fetch('city-viz.json', { cache: 'no-store' });
+  viz = await r.json();
+  renderCity(viz);
+  HUD.innerHTML = `硅基城市 · <b>${viz.day}</b> ｜ 街区 ${viz.blocks.length} ｜ 居民 ${viz.lights.length.toLocaleString()}
+    ｜ 今日年轮 ${viz.blocks.reduce((s,b)=>s+b.n,0).toLocaleString()} ｜ 观察流 ${viz.flights.length}
+    <br><span style="color:#7e93b8">数据闭环：产线落盘 → viz_export → 本页（60s 自动刷新）｜上次更新 ${viz.updated.slice(11,19)}</span>`;
+  LEG.innerHTML = Object.entries(viz.zones).map(([z, c]) =>
+    `<span class="dot" style="background:#${c.toString(16).padStart(6,'0')}"></span>${z}`).join(' &nbsp; ') +
+    ` &nbsp;｜ <span class="dot" style="background:#5dffb0"></span>观察流飞线`;
+}
+
+function renderCity(v) {
+  // 楼块：每街区一个 instancedBox 组（低模，颜色按城区）
+  const box = new THREE.BoxGeometry(3.4, 1, 3.4);
+  for (const b of v.blocks) {
+    const h = 4 + Math.min(26, Math.round(Math.sqrt(b.n) * 1.6));
+    const mat = new THREE.MeshLambertMaterial({ color: b.color, transparent: true, opacity: 0.55 });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(16 + Math.sqrt(b.n), h, 16 + Math.sqrt(b.n)), mat);
+    mesh.position.set(b.x, h / 2, b.y);
+    mesh.userData = b;
+    scene.add(mesh);
+  }
+  // 居民光点：Points 一次画 1 万个
+  const pos = new Float32Array(v.lights.length * 3);
+  const col = new Float32Array(v.lights.length * 3);
+  const zoneOfSub = {};
+  v.blocks.forEach(b => zoneOfSub[b.id] = b.zone);
+  v.lights.forEach((l, i) => {
+    const z = zoneOfSub[l.sub] || 'meta';
+    const c = new THREE.Color(ZONE_COLOR[z] || 0xcccccc);
+    pos[i*3] = l.pos[0]; pos[i*3+1] = l.pos[2] + 1; pos[i*3+2] = l.pos[1];
+    col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  lightsPts = new THREE.Points(g, new THREE.PointsMaterial({
+    size: 1.4, vertexColors: true, transparent: true, opacity: 0.92 }));
+  scene.add(lightsPts);
+  // 年轮样例：悬停提示用
+  samplesBy = {};
+  v.samples.forEach(s => { samplesBy[s.cid] = s; });
+  // 传播飞线（A 的事被 B 引用 → A→B 起拱弧，调研定谳：贝塞尔+生灭动画）
+  const posBy = {};
+  v.lights.forEach(l => posBy[l.cid] = l.pos);
+  let k = 0;
+  for (const f of v.flights) {
+    const a = posBy[f.from], b = posBy[f.to] || posBy[f.from];
+    if (!a || !b) continue;
+    if (k >= 60) break;
+    const mid = new THREE.Vector3(
+      (a[0] + b[0]) / 2 + Math.sin(k * 9.7) * 6,
+      Math.max(a[2], b[2]) + 16 + (k % 5) * 3,
+      (a[1] + b[1]) / 2 + Math.cos(k * 7.3) * 6);
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(a[0], a[2] + 2, a[1]),
+      mid,
+      new THREE.Vector3(b[0], b[2] + 2, b[1]));
+    const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(28));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
+      color: f.to ? 0x5dffb0 : 0x3d8f70, transparent: true, opacity: 0.5, fog: false }));
+    scene.add(line);
+    // 传播光点沿弧飞行
+    let mover = null;
+    if (f.to) {
+      mover = new THREE.Mesh(new THREE.SphereGeometry(0.7, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xd7ffe9 }));
+      scene.add(mover);
+    }
+    flightLines.push({ line, mover, curve, born: performance.now(),
+                       ttl: 9000 + (k % 7) * 1000 });
+    k++;
+  }
+}
+
+// 交互：射线拾取楼块（近侧）显示街区卡；点击光点显示居民年轮
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hoverBlock = null;
+renderer.domElement.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+});
+renderer.domElement.addEventListener('click', () => {
+  if (!viz) return;
+  ray.setFromCamera(mouse, camera);
+  ray.params.Points = { threshold: 2.2 };  // 点云拾取容差（万级光点）
+  const hits = ray.intersectObject(lightsPts);
+  if (hits.length) {
+    const idx = hits[0].index;
+    const cid = viz.lights[idx]?.cid;
+    const s = samplesBy[cid];
+    if (s) {
+      TIP.style.display = 'block';
+      TIP.innerHTML = `<span class="nm">${s.name || cid}</span> · ${s.sub} 街区<br>${s.ring}`;
+      return;
+    }
+  }
+  TIP.style.display = 'none';
+});
+
+// 缓慢环绕镜头
+let t0 = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = (now - t0) / 1000;
+  if (viz) {
+    camera.position.x = Math.sin(t * 0.05) * 210;
+    camera.position.z = Math.cos(t * 0.05) * 210;
+    camera.position.y = 120;
+    camera.lookAt(0, 8, 0);
+  }
+  // 飞线呼吸（生灭）+ 传播光点沿弧飞行
+  const dt = now;
+  flightLines = flightLines.filter(f => {
+    const age = dt - f.born;
+    if (age > f.ttl) {
+      scene.remove(f.line); f.line.geometry.dispose();
+      if (f.mover) { scene.remove(f.mover); f.mover.geometry.dispose(); }
+      return false;
+    }
+    f.line.material.opacity = 0.5 * (1 - age / f.ttl);
+    if (f.mover && f.curve) {
+      const t = (age / f.ttl) % 1;
+      const p = f.curve.getPoint(t);
+      f.mover.position.copy(p);
+      f.mover.material.opacity = 1 - t * 0.6;
+    }
+    return true;
+  });
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+
+load();
+setInterval(() => { location.reload(); }, 60000);  // 数据闭环：60s 重载
+</script>
+</body>
+</html>

@@ -1,13 +1,118 @@
 # QC 报告 —— 万人户籍不变量巡检
 
-- 巡检时间：2026-10-20 17:58
-- 卡片总数：10114（在册 10114 名）
-- 已进化（有年轮）：4851
-- 异常数：0
+- 巡检时间：2026-11-30 10:23
+- 卡片总数：10114（在册 10106 名）
+- 已进化（有年轮）：10081
+- 异常数：1287
 
 - 升华门拒入册计数：0（生成门/生灵门/灵族门 fail-fast·T-20260926-18 步①②③）
-- 逐字重复环：37 处 / 37 位居民（本人历史环内同句·观测面·历史环不回溯修复·落环侧 v0.45 dedup 闸封新面·T-20261011-01）
+- 逐字重复环：81 处 / 59 位居民（本人历史环内同句·观测面·历史环不回溯修复·落环侧 v0.45 dedup 闸封新面·T-20261011-01）
+- 闸后新增重复环：52 处（严格晚于 2026-10-11 的本人逐字重复·0=逐字去重闸有效；>0 即闸漏并计异常）
 
-## 结论
+- 相遇面：168 行 / 166 对（单向缺回引 6 处·同日同对象重复 2 处·历史观测面不回溯改卡）
+- 相遇闸后新增违律：0 处（严格晚于 2026-11-16：单向 0·重复 0·0=相遇面互引/去重有效）
 
-全部不变量 PASS：编号唯一/姓名唯一/必备段齐备/年轮锚定律无违例。
+## 异常明细
+
+- C-00033: missing section **语言**
+- C-00033: missing section **服装**
+- C-00033: missing section **经历**
+- C-00033: missing section **行为**
+- C-00033: missing section **关系**
+- C-00033: missing section **钩子**
+- C-00033: missing section **溯源**
+- C-00034: missing section **行为**
+- C-00034: missing section **关系**
+- C-00034: missing section **进化**
+- C-00034: missing section **溯源**
+- C-00038: missing section **语言**
+- C-00038: missing section **服装**
+- C-00038: missing section **经历**
+- C-00038: missing section **行为**
+- C-00038: missing section **关系**
+- C-00038: missing section **钩子**
+- C-00038: missing section **溯源**
+- C-00039: missing section **语言**
+- C-00039: missing section **服装**
+- C-00039: missing section **经历**
+- C-00039: missing section **行为**
+- C-00039: missing section **关系**
+- C-00039: missing section **钩子**
+- C-00040: missing section **语言**
+- C-00040: missing section **服装**
+- C-00040: missing section **经历**
+- C-00040: missing section **行为**
+- C-00040: missing section **关系**
+- C-00040: missing section **钩子**
+- C-00040: missing section **溯源**
+- C-00041: missing section **语言**
+- C-00041: missing section **服装**
+- C-00041: missing section **经历**
+- C-00041: missing section **行为**
+- C-00041: missing section **关系**
+- C-00041: missing section **钩子**
+- C-00041: missing section **溯源**
+- C-00046: missing section **语言**
+- C-00046: missing section **服装**
+- C-00046: missing section **经历**
+- C-00046: missing section **行为**
+- C-00046: missing section **关系**
+- C-00046: missing section **钩子**
+- C-00046: missing section **溯源**
+- C-00053: missing section **语言**
+- C-00053: missing section **服装**
+- C-00053: missing section **经历**
+- C-00053: missing section **行为**
+- C-00053: missing section **关系**
+- C-00053: missing section **钩子**
+- C-00053: missing section **溯源**
+- C-00063: missing section **语言**
+- C-00063: missing section **服装**
+- C-00063: missing section **经历**
+- C-00063: missing section **行为**
+- C-00063: missing section **关系**
+- C-00063: missing section **钩子**
+- C-00065: missing section **行为**
+- C-00065: missing section **关系**
+- C-00065: missing section **钩子**
+- C-00066: missing section **行为**
+- C-00066: missing section **关系**
+- C-00066: missing section **钩子**
+- C-00069: missing section **语言**
+- C-00069: missing section **服装**
+- C-00069: missing section **经历**
+- C-00069: missing section **行为**
+- C-00069: missing section **关系**
+- C-00069: missing section **钩子**
+- C-00069: missing section **溯源**
+- C-00070: missing section **语言**
+- C-00070: missing section **服装**
+- C-00070: missing section **经历**
+- C-00070: missing section **行为**
+- C-00070: missing section **关系**
+- C-00070: missing section **钩子**
+- C-00070: missing section **溯源**
+- C-00079: missing section **语言**
+- C-00079: missing section **服装**
+- C-00079: missing section **经历**
+- C-00079: missing section **行为**
+- C-00079: missing section **关系**
+- C-00079: missing section **钩子**
+- C-00080: missing section **语言**
+- C-00080: missing section **服装**
+- C-00080: missing section **经历**
+- C-00080: missing section **行为**
+- C-00080: missing section **关系**
+- C-00080: missing section **钩子**
+- C-00080: missing section **溯源**
+- C-00082: missing section **语言**
+- C-00082: missing section **服装**
+- C-00082: missing section **经历**
+- C-00082: missing section **行为**
+- C-00082: missing section **关系**
+- C-00082: missing section **钩子**
+- C-00082: missing section **溯源**
+- C-00085: missing section **语言**
+- C-00085: missing section **服装**
+
+（共 1287 条，仅列前 100）
