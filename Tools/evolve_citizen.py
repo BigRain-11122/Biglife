@@ -2690,7 +2690,16 @@ def reflect_step(cursor, via):
         text = f.read()
     corpus, ents = rings_of(text)
     if len(ents) < REFLECT_MIN_RINGS:
-        print("reflect: cursor/card ring-count mismatch, skip", cid)
+        # 2026-11-30 夜（CEO「排满居民生成」当口实测）：游标记着这张卡够 3 圈，
+        # 卡上却不够（补产长期被闸挡住的存量卡）。旧写法只 skip 不退避，而 due 按
+        # cid 排序 —— 同一张卡永远占队头，反思面整条卡死（C-00034 连撞 25 次后原地不动，
+        # 9992 个候选一条也发不出去）。与成功路径同一把尺：本轮退避 COOLDOWN_DAYS，
+        # 让队列往前走；卡补够年轮后冷却到期自然回来。
+        print("reflect: cursor/card ring-count mismatch, skip+defer", cid)
+        c = cursor.setdefault(cid, {})
+        c["reflect_next"] = (datetime.date.today()
+                             + datetime.timedelta(days=COOLDOWN_DAYS)).isoformat()
+        save_cursor(cursor)
         return
     lesson = ""
     _creed = persona_digest(text).get("creed", "")
