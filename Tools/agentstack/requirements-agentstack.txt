@@ -1,0 +1,6 @@
+# 居民智能体·一期采用层（2026-12-09）
+# 依据：Tools/agentstack/ADOPTION-v1.md（mem0 70,262★ Apache-2.0）
+mem0ai==2.2.1
+# mem0 的 ollama embedder 需要官方客户端（实测缺件：ImportError: The ollama library is required）
+ollama>=0.6.0
+# 二期（concordia 1,968★ Apache-2.0）单独 venv，见 ADOPTION-v1.md §三，暂不并入本文件
